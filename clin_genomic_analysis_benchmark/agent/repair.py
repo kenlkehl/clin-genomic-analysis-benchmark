@@ -164,10 +164,15 @@ def find_score_relevant_failures(
     return targets
 
 
+def _manifest_bank(manifest: dict) -> str:
+    """The question bank an analyze run used (runs before banks existed used "shared")."""
+    return str((manifest.get("settings") or {}).get("bank") or "shared")
+
+
 def _load_gold_questions(manifest: dict) -> dict[tuple[str, str], Any]:
     questions: dict[tuple[str, str], Any] = {}
     for cohort in manifest.get("cohorts") or []:
-        bank = q_io.load_gold(cohort)
+        bank = q_io.load_gold(cohort, _manifest_bank(manifest))
         if bank is None:
             raise FileNotFoundError(f"No gold question bank found for cohort {cohort}")
         questions.update({(cohort, q.id): q for q in bank.questions})
@@ -489,10 +494,11 @@ def _archive_pre_final_runs(
 
 def _public_questions_for_targets(
     targets: list[RepairTarget],
+    bank_name: str = "shared",
 ) -> dict[tuple[str, str], PublicQuestion]:
     questions: dict[tuple[str, str], PublicQuestion] = {}
     for cohort in sorted({target.cohort for target in targets}):
-        bank = q_io.load_public(cohort)
+        bank = q_io.load_public(cohort, bank_name)
         if bank is None:
             raise FileNotFoundError(f"No public question bank found for cohort {cohort}")
         questions.update({(cohort, q.id): q for q in bank.questions})
@@ -565,7 +571,7 @@ def retry_failed_run(
     if repaired_dir.exists():
         raise FileExistsError(f"Repaired run destination already exists: {repaired_dir}")
 
-    public_questions = _public_questions_for_targets(targets)
+    public_questions = _public_questions_for_targets(targets, _manifest_bank(manifest))
     timeout_config = _timeout_config(manifest, timeout_overrides)
     repair_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ-") + uuid.uuid4().hex[:6]
     started_at = datetime.now(timezone.utc).isoformat(timespec="seconds")

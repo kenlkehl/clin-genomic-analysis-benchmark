@@ -75,3 +75,18 @@ def test_categorical_distribution_counts_keys_match_proportions():
 def test_categorical_distribution_requires_proportions():
     errs = validate_answer("categorical_distribution", {"counts_by_category": {"A": 1}})
     assert any("proportions_by_category" in e for e in errs)
+
+
+def test_model_terms_validation():
+    from clin_genomic_analysis_benchmark.gold_standard.answer_types import validate_answer
+    ok = {"terms": {"age": {"value": 1.2, "ci_low": 1.0, "ci_high": 1.5, "p_value": 0.04}},
+          "n_total": 10, "n_events": 4}
+    assert validate_answer("cox_model_terms", ok) == []
+    assert validate_answer("logistic_model_terms", ok) == []
+    bad = {"terms": {"age": {"value": 1.2, "ci_low": 1.0, "p_value": 1.4}}, "n_total": 10,
+           "n_events": 4}
+    errs = validate_answer("cox_model_terms", bad)
+    assert any("ci_high" in e for e in errs) and any("p_value" in e for e in errs)
+    assert validate_answer("cox_model_terms", {"terms": {}, "n_total": 1, "n_events": 0})
+    assert any("n_events" in e for e in validate_answer(
+        "cox_model_terms", {"terms": ok["terms"], "n_total": 10}))

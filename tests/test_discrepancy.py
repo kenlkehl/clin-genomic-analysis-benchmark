@@ -164,3 +164,36 @@ def test_answerable_gold_keeps_ordinary_numeric_scoring(gold_flag, value, expect
     assert result.band == expected_band
     assert result.points == expected_points
     assert result.metric == "relative_pct"
+
+
+def _terms(**values):
+    return {"terms": {name: {"value": v, "ci_low": v / 2, "ci_high": v * 2, "p_value": 0.5}
+                      for name, v in values.items()}, "n_total": 100, "n_events": 50}
+
+
+def test_model_terms_all_accurate():
+    from clin_genomic_analysis_benchmark.scoring.discrepancy import score_analysis
+    gold = _terms(age=1.30, female=0.80)
+    r = score_analysis(agent_answer=_terms(age=1.31, female=0.80), gold_answer=gold,
+                       answer_type="cox_model_terms")
+    assert r.band.value == "accurate" and r.points == 2
+
+
+def test_model_terms_worst_term_sets_band():
+    from clin_genomic_analysis_benchmark.scoring.discrepancy import score_analysis
+    gold = _terms(age=1.30, female=0.80, site=2.0)
+    # age exact, female 10% off on the log scale (minor), site far off (major)
+    agent = _terms(age=1.30, female=0.80 ** 1.10, site=1.2)
+    r = score_analysis(agent_answer=agent, gold_answer=gold, answer_type="logistic_model_terms")
+    assert r.band.value == "major" and "site" in r.explanation
+    agent["terms"]["site"]["value"] = 2.0
+    r = score_analysis(agent_answer=agent, gold_answer=gold, answer_type="logistic_model_terms")
+    assert r.band.value == "minor" and "female" in r.explanation
+
+
+def test_model_terms_need_the_same_term_names():
+    from clin_genomic_analysis_benchmark.scoring.discrepancy import score_analysis
+    gold = _terms(age=1.30, female=0.80)
+    r = score_analysis(agent_answer=_terms(age=1.30, sex=0.80), gold_answer=gold,
+                       answer_type="cox_model_terms")
+    assert r.band.value == "major" and r.metric == "term_key_mismatch"

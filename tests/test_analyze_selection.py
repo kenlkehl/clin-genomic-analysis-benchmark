@@ -53,8 +53,8 @@ def harness(tmp_path, monkeypatch):
         SimpleNamespace(id="cohort_1-Q1", classification="unambiguous"),
         SimpleNamespace(id="cohort_1-Q2", classification="ambiguous"),
     ])
-    monkeypatch.setattr(orchestrator.q_io, "load_public", lambda name: public)
-    monkeypatch.setattr(orchestrator.q_io, "load_gold", lambda name: gold)
+    monkeypatch.setattr(orchestrator.q_io, "load_public", lambda name, bank="shared": public)
+    monkeypatch.setattr(orchestrator.q_io, "load_gold", lambda name, bank="shared": gold)
     return payloads
 
 
@@ -98,6 +98,27 @@ def test_run_analyze_refuses_an_ambiguous_question(harness):
 
 
 def test_run_analyze_needs_the_gold_bank(harness, monkeypatch):
-    monkeypatch.setattr(orchestrator.q_io, "load_gold", lambda name: None)
+    monkeypatch.setattr(orchestrator.q_io, "load_gold", lambda name, bank="shared": None)
     with pytest.raises(RuntimeError, match="no gold bank"):
         orchestrator.run_analyze(agent_cmd="adapter", agent_name="a")
+
+
+def test_run_analyze_reads_and_records_the_chosen_bank(harness, monkeypatch):
+    seen: list[tuple[str, str]] = []
+    public, gold = orchestrator.q_io.load_public("x"), orchestrator.q_io.load_gold("x")
+
+    def load_public(name, bank="shared"):
+        seen.append(("public", bank))
+        return public
+
+    def load_gold(name, bank="shared"):
+        seen.append(("gold", bank))
+        return gold
+
+    monkeypatch.setattr(orchestrator.q_io, "load_public", load_public)
+    monkeypatch.setattr(orchestrator.q_io, "load_gold", load_gold)
+    run_dir = orchestrator.run_analyze(agent_cmd="adapter", agent_name="a", max_parallel=1,
+                                       bank="harder")
+    assert seen == [("public", "harder"), ("gold", "harder")]
+    manifest = json.loads((run_dir / "manifest.json").read_text())
+    assert manifest["settings"]["bank"] == "harder"

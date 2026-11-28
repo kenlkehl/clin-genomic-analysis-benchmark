@@ -27,7 +27,7 @@ from pathlib import Path
 from typing import Optional
 
 from ..cohorts import Cohort, resolve_cohorts
-from ..config import RUNS_DIR, TimeoutConfig, settings
+from ..config import BANK_SHARED, RUNS_DIR, TimeoutConfig, settings
 from ..instructions import rulebook_provenance
 from ..questions import io as q_io
 from ..questions.schema import PublicQuestion
@@ -49,7 +49,7 @@ _ANALYZE_INSTRUCTIONS = (
     "This question has been reviewed and is fully specified. Compute its answer from the "
     "cohort data files, following the benchmark's analyze instructions and conventions. "
     "Use Python (pandas/numpy/scipy/statsmodels/lifelines as needed). Return strictly: "
-    "{\"answer_type\": \"count|proportion|median_with_ci|hazard_ratio_with_ci|odds_ratio_with_ci|pvalue|categorical|categorical_distribution\", "
+    "{\"answer_type\": \"count|proportion|median_with_ci|hazard_ratio_with_ci|odds_ratio_with_ci|pvalue|categorical|categorical_distribution|cox_model_terms|logistic_model_terms\", "
     "\"answer\": {<typed fields>}, \"methods\": \"...\", \"supporting_evidence\": {...}}."
 )
 
@@ -1105,12 +1105,12 @@ def _run_one_question(*, agent_cmd: str, q: PublicQuestion, cohort: Cohort, run_
     return qrun
 
 
-def gold_unambiguous_ids(cohort_name: str) -> set[str]:
+def gold_unambiguous_ids(cohort_name: str, bank_name: str = BANK_SHARED) -> set[str]:
     """IDs of the cohort's gold-unambiguous questions (read harness-side)."""
-    bank = q_io.load_gold(cohort_name)
+    bank = q_io.load_gold(cohort_name, bank_name)
     if bank is None:
         raise click_exception(
-            f"no gold bank found for {cohort_name} (set CLINGEN_GOLD_ROOT / run sync); "
+            f"no gold bank found for {cohort_name} in the {bank_name} bank (set CLINGEN_GOLD_ROOT / run sync); "
             "analyze needs it to choose the gold-unambiguous questions")
     return {q.id for q in bank.questions if q.classification == "unambiguous"}
 
@@ -1125,8 +1125,9 @@ def run_analyze(
     agent_max_attempts: int = 3,
     agent_retry_base_seconds: float = 5.0,
     run_id: Optional[str] = None,
+    bank: str = BANK_SHARED,
 ) -> Path:
-    """Run an agent on every gold-unambiguous question. Returns the run directory."""
+    """Run an agent on every gold-unambiguous question of ``bank``. Returns the run directory."""
     adapter_name = require_supported_adapter(agent_cmd)
     timeout_config = _timeout_config_for_adapter(adapter_name)
     sandbox = sandbox_backend_provenance()
@@ -1140,12 +1141,14 @@ def run_analyze(
     # from the gold bank's classifications, read here and never sent.
     cohorts = resolve_cohorts(cohort_spec)
     work: list[tuple[Cohort, PublicQuestion]] = []
+    run_cohorts: list[Cohort] = []
     for c in cohorts:
-        pcqf = q_io.load_public(c.name)
+        pcqf = q_io.load_public(c.name, bank)
         if pcqf is None:
-            logger.warning("No public questions YAML for %s; skipping.", c.name)
+            logger.warning("No public %s questions YAML for %s; skipping.", bank, c.name)
             continue
-        selected = gold_unambiguous_ids(c.name)
+        run_cohorts.append(c)
+        selected = gold_unambiguous_ids(c.name, bank)
         for q in pcqf.questions:
             if question_id and q.id != question_id:
                 continue
@@ -1212,7 +1215,7 @@ def run_analyze(
         ended_at=ended,
         host=socket.gethostname(),
         platform=platform.platform(),
-        cohorts=[c.name for c in cohorts],
+        cohorts=[c.name for c in run_cohorts],
         n_questions=n_total,
         n_completed=sum(1 for r in runs if r.error is None),
         agent_provenance=_agent_provenance(agent_cmd),
@@ -1220,6 +1223,7 @@ def run_analyze(
         integrity=integrity,
         settings={
             "question_filter": question_id,
+            "bank": bank,
             "selection": "gold_unambiguous",
             "max_parallel": max_parallel,
             "timeouts": asdict(timeout_config),

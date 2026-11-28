@@ -17,6 +17,8 @@ AnswerType = Literal[
     "pvalue",
     "categorical",
     "categorical_distribution",
+    "cox_model_terms",
+    "logistic_model_terms",
 ]
 PopulationUnit = Literal["patient", "sample", "regimen", "cancer", "imaging", "pathology"]
 

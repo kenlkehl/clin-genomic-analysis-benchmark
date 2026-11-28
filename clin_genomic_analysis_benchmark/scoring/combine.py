@@ -5,9 +5,12 @@
 computed per cohort and overall, where ``assess`` is the assess run's headline
 (balanced exact match) and ``analyze`` the analyze run's points score. Both
 scorecards must come from the current scorer; rescore older runs first. The
-two runs must cover the same cohorts, have been scored against the same gold
-bank, and use the same conventions; otherwise the halves measure different
-things and combining is refused unless explicitly allowed.
+two runs must cover the same cohorts and use the same conventions. An analyze
+run on the shared bank must have been scored against the same gold bank as the
+assess run; an analyze run on the analyze-only ``harder`` bank is scored against
+that bank by design (PI decision, 2026-11-27), and both banks' hashes are
+recorded. Otherwise the halves measure different things and combining is
+refused unless explicitly allowed.
 """
 
 from __future__ import annotations
@@ -76,8 +79,11 @@ def _mismatches(assess: dict, analyze: dict) -> list[str]:
     if sorted(assess.get("cohorts") or []) != sorted(analyze.get("cohorts") or []):
         problems.append(f"cohorts differ: assess {sorted(assess.get('cohorts') or [])} vs "
                         f"analyze {sorted(analyze.get('cohorts') or [])}")
-    if assess.get("gold_bank_sha256") != analyze.get("gold_bank_sha256"):
+    analyze_bank = analyze.get("bank") or "shared"
+    if analyze_bank == "shared" and assess.get("gold_bank_sha256") != analyze.get("gold_bank_sha256"):
         problems.append("the runs were scored against different gold banks; rescore both")
+    if analyze_bank != "shared" and not analyze.get("gold_bank_sha256"):
+        problems.append(f"the analyze scorecard has no hash for its {analyze_bank} gold bank")
     conv = CONVENTIONS_PATH.name
     a_conv = (assess.get("rulebook") or {}).get(conv)
     b_conv = (analyze.get("rulebook") or {}).get(conv)
@@ -147,6 +153,8 @@ def combine_runs(
         "mismatches_allowed": problems,
         "cohorts": sorted(assess.get("cohorts") or []),
         "gold_bank_sha256": assess.get("gold_bank_sha256"),
+        "analyze_bank": analyze.get("bank") or "shared",
+        "analyze_gold_bank_sha256": analyze.get("gold_bank_sha256"),
         "overall": {"subtask_scores": overall_scores,
                     "score": weighted_score(overall_scores, weights),
                     "assess": assess["overall"], "analyze": analyze["overall"]},
@@ -165,6 +173,7 @@ def _markdown(card: dict[str, Any]) -> str:
         f"- **SCORE: {pct(card['overall']['score'])}** — weighted mean of the two tasks",
         f"- **Assess run**: `{a['run']}` (model `{a['provenance'].get('model', '?')}`)",
         f"- **Analyze run**: `{b['run']}` (model `{b['provenance'].get('model', '?')}`)",
+        f"- **Analyze question bank**: `{card.get('analyze_bank', 'shared')}`",
     ]
     if card["mismatches_allowed"]:
         lines.append("- **COMBINED DESPITE MISMATCHES**: " + "; ".join(card["mismatches_allowed"]))

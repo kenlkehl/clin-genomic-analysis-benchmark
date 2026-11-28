@@ -226,11 +226,11 @@ def test_run_manifest_records_passed_isolation_checks(tmp_path, monkeypatch):
     bank = SimpleNamespace(questions=[question])
     monkeypatch.setattr(orchestrator, "RUNS_DIR", tmp_path / "runs")
     monkeypatch.setattr(orchestrator, "resolve_cohorts", lambda spec: [cohort])
-    monkeypatch.setattr(orchestrator.q_io, "load_public", lambda name: bank)
+    monkeypatch.setattr(orchestrator.q_io, "load_public", lambda name, _bank="shared": bank)
     monkeypatch.setattr(
         orchestrator.q_io,
         "load_gold",
-        lambda name: SimpleNamespace(
+        lambda name, bank="shared": SimpleNamespace(
             questions=[SimpleNamespace(id="c-Q1", classification="unambiguous")]
         ),
     )

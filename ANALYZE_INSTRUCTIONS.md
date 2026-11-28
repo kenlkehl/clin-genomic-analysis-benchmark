@@ -99,6 +99,8 @@ form:
 | `pvalue`                   | `value` (float), `test_name` (str), `n_total` (int) |
 | `categorical`              | `value` (str), `n_total` (int) |
 | `categorical_distribution` | `proportions_by_category` (object: category name → float), `counts_by_category` (object: category name → int), `denominator` (int) |
+| `cox_model_terms`          | `terms` (object: term name → {`value`, `ci_low`, `ci_high`, `p_value`}, with `value` the hazard ratio), `n_total` (int), `n_events` (int) |
+| `logistic_model_terms`     | `terms` (object: term name → {`value`, `ci_low`, `ci_high`, `p_value`}, with `value` the odds ratio), `n_total` (int), `n_events` (int: units with the outcome) |
 
 For `categorical_distribution`, use the category labels exactly as the question
 names them, and cover every category it lists — scoring compares your category
@@ -115,6 +117,25 @@ so a small category estimated badly is not offset by large ones estimated well.
                                 "Category C": 0.20},
     "counts_by_category":      {"Category A": 100, "Category B": 60,
                                 "Category C": 40}
+  }
+}
+```
+
+When a question asks for every term of a multivariable model, return
+`cox_model_terms` (hazard ratios) or `logistic_model_terms` (odds ratios) with
+one entry per term, named exactly as the question names the terms; a question
+that asks for a single hazard or odds ratio uses `hazard_ratio_with_ci` or
+`odds_ratio_with_ci`. Scoring compares your term names against the reference
+set, and a mismatch scores zero. Each term is scored separately and the
+**worst-fitting one sets the grade**. The intercept of a logistic regression is
+not a term.
+
+```json
+{ "answer_type": "cox_model_terms",
+  "answer": {
+    "n_total": 180, "n_events": 120,
+    "terms": {"term_a": {"value": 1.42, "ci_low": 1.05, "ci_high": 1.92, "p_value": 0.023},
+              "term_b": {"value": 0.97, "ci_low": 0.88, "ci_high": 1.07, "p_value": 0.55}}
   }
 }
 ```

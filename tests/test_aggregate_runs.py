@@ -250,7 +250,7 @@ def test_aggregate_runs_reads_scorecards_the_scorer_writes(tmp_path: Path, monke
                            "statistic": "count", "expected_answer_type": "count"},
             gold_answer={"value": 10},
         )])
-    monkeypatch.setattr(driver.q_io, "load_gold", lambda cohort: gold)
+    monkeypatch.setattr(driver.q_io, "load_gold", lambda cohort, bank="shared": gold)
     monkeypatch.setattr(combine, "RUNS_DIR", tmp_path / "runs")
     runs_dir = tmp_path / "runs"
     verdicts = {cid: {"needs_clarification": False} for cid in COMPONENT_IDS}

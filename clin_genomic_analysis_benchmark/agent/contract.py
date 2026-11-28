@@ -55,6 +55,7 @@ ANALYZE_RESULT_SCHEMA: dict[str, Any] = {
                 "count", "proportion", "median_with_ci",
                 "hazard_ratio_with_ci", "odds_ratio_with_ci",
                 "pvalue", "categorical", "categorical_distribution",
+                "cox_model_terms", "logistic_model_terms",
             ],
         },
         "answer": {"type": "object"},

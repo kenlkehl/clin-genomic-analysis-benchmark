@@ -20,6 +20,14 @@ WORKBOOK_NAME = "bpc_benchmark_review_6-19-26.xlsx"
 
 # Public, gold-free, agent-facing question bank (safe to keep in the repo).
 QUESTIONS_DIR = REPO_ROOT / "questions"
+
+# Question banks. "shared" is the four-component bank: assess uses all of it,
+# and analyze originally used its gold-clear questions. "harder" is the
+# analyze-only bank of multistep questions (one per clear seed, 2026-11).
+BANK_SHARED = "shared"
+BANK_HARDER = "harder"
+BANKS = (BANK_SHARED, BANK_HARDER)
+HARDER_QUESTIONS_DIR = REPO_ROOT / "questions_analyze"
 RUNS_DIR = REPO_ROOT / "runs"
 SCORING_CONFIG_DIR = REPO_ROOT / "scoring_configs"
 PROMPTS_DIR = REPO_ROOT / "clin_genomic_analysis_benchmark" / "prompts"
@@ -42,14 +50,30 @@ def gold_root() -> Path:
     return Path(p) if p else DEFAULT_GOLD_ROOT
 
 
-def gold_questions_dir() -> Path:
+def _check_bank(bank: str) -> str:
+    if bank not in BANKS:
+        raise ValueError(f"unknown question bank {bank!r}; expected one of {', '.join(BANKS)}")
+    return bank
+
+
+def public_questions_dir(bank: str = BANK_SHARED) -> Path:
+    """Gold-free, agent-facing per-cohort question files for ``bank``."""
+    return QUESTIONS_DIR if _check_bank(bank) == BANK_SHARED else HARDER_QUESTIONS_DIR
+
+
+def gold_bank_root(bank: str = BANK_SHARED) -> Path:
+    """Where ``bank``'s gold lives: the gold root itself, or its analyze_bank/."""
+    return gold_root() if _check_bank(bank) == BANK_SHARED else gold_root() / "analyze_bank"
+
+
+def gold_questions_dir(bank: str = BANK_SHARED) -> Path:
     """Full (gold-bearing) per-cohort question bank, read only at scoring time."""
-    return gold_root() / "questions"
+    return gold_bank_root(bank) / "questions"
 
 
-def gold_standard_dir() -> Path:
+def gold_standard_dir(bank: str = BANK_SHARED) -> Path:
     """Computed gold scripts + result.json, per unambiguous question."""
-    return gold_root() / "gold_standard"
+    return gold_bank_root(bank) / "gold_standard"
 
 
 def workbook_path() -> Path:

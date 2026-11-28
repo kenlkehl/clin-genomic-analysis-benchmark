@@ -206,6 +206,40 @@ def score_categorical_distribution(agent: dict, gold: dict, *, mode: str = "rela
     return DiscrepancyResult(worst_band, _POINTS[worst_band], metric, worst_diff, explanation)
 
 
+def score_model_terms(agent: dict, gold: dict, *, accurate_threshold: float = _ACC_THRESH,
+                      minor_threshold: float = _MIN_THRESH) -> DiscrepancyResult:
+    """Score every term of a multivariable model (hazard or odds ratios).
+
+    Each term is scored like a single hazard or odds ratio (``score_ratio_log``)
+    and the worst-fitting term sets the band, as for categorical distributions,
+    so a wrongly derived covariate cannot hide behind correct terms. Agent and
+    gold must name exactly the same terms; missing or extra terms are MAJOR.
+    """
+    a_terms = agent.get("terms")
+    g_terms = gold.get("terms")
+    if not isinstance(a_terms, dict) or not isinstance(g_terms, dict) or not a_terms or not g_terms:
+        return DiscrepancyResult(Band.MAJOR, 0, "missing_terms", None,
+                                 f"missing terms (agent={a_terms!r}, gold={g_terms!r})")
+    if set(a_terms) != set(g_terms):
+        only_a = set(a_terms) - set(g_terms)
+        only_g = set(g_terms) - set(a_terms)
+        return DiscrepancyResult(Band.MAJOR, 0, "term_key_mismatch", None,
+                                 f"term names differ (agent_only={sorted(only_a)}, "
+                                 f"gold_only={sorted(only_g)})")
+    worst: Optional[tuple[str, DiscrepancyResult]] = None
+    for name in g_terms:
+        a_term = a_terms[name] if isinstance(a_terms[name], dict) else {}
+        sub = score_ratio_log(a_term, g_terms[name], accurate_threshold=accurate_threshold,
+                              minor_threshold=minor_threshold)
+        if (worst is None or _POINTS[sub.band] < _POINTS[worst[1].band]
+                or (_POINTS[sub.band] == _POINTS[worst[1].band]
+                    and (sub.metric_value or 0.0) > (worst[1].metric_value or 0.0))):
+            worst = (name, sub)
+    name, res = worst
+    return DiscrepancyResult(res.band, res.points, "worst_term_" + res.metric, res.metric_value,
+                             f"worst term {name!r}: {res.explanation}")
+
+
 def _score_relative(a, g, accurate_threshold: float, minor_threshold: float) -> DiscrepancyResult:
     af = _safe_float(a)
     gf = _safe_float(g)
@@ -235,6 +269,8 @@ SCORERS = {
     "pvalue": score_pvalue_bucket,
     "categorical": score_categorical,
     "categorical_distribution": score_categorical_distribution,
+    "cox_model_terms": score_model_terms,
+    "logistic_model_terms": score_model_terms,
 }
 
 

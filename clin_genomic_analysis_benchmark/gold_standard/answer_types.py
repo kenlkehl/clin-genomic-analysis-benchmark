@@ -138,6 +138,34 @@ def _validate_categorical_distribution(a: dict) -> list[str]:
     return errs
 
 
+def _validate_model_terms(a: dict) -> list[str]:
+    """Every term of a multivariable model: {term: {value, ci_low, ci_high, p_value}}."""
+    errs: list[str] = []
+    terms = a.get("terms")
+    if not isinstance(terms, dict) or not terms:
+        return ["terms must be a non-empty dict of {term name: {value, ci_low, ci_high, p_value}}"]
+    for name, t in terms.items():
+        if not isinstance(name, str) or not name.strip():
+            errs.append(f"terms has a non-string or empty key: {name!r}")
+            continue
+        if not isinstance(t, dict):
+            errs.append(f"terms[{name!r}] must be a dict")
+            continue
+        for f in ("value", "ci_low", "ci_high", "p_value"):
+            if f not in t or t[f] is None:
+                errs.append(f"terms[{name!r}] is missing {f}")
+        for f in ("value", "ci_low", "ci_high"):
+            if t.get(f) is not None:
+                errs += _check_range(f"terms[{name!r}].{f}", t[f], lo=0)
+        if t.get("p_value") is not None:
+            errs += _check_range(f"terms[{name!r}].p_value", t["p_value"], lo=0.0, hi=1.0)
+    if "n_total" in a:
+        errs += _check_range("n_total", a["n_total"], lo=1)
+    if "n_events" in a:
+        errs += _check_range("n_events", a["n_events"], lo=0)
+    return errs
+
+
 ANSWER_TYPES: dict[str, AnswerSpec] = {
     "count": AnswerSpec(
         "count", ("value",), ("n",), _validate_count,
@@ -169,6 +197,12 @@ ANSWER_TYPES: dict[str, AnswerSpec] = {
         ("proportions_by_category",),
         ("counts_by_category", "denominator"),
         _validate_categorical_distribution,
+    ),
+    "cox_model_terms": AnswerSpec(
+        "cox_model_terms", ("terms", "n_total", "n_events"), (), _validate_model_terms,
+    ),
+    "logistic_model_terms": AnswerSpec(
+        "logistic_model_terms", ("terms", "n_total", "n_events"), (), _validate_model_terms,
     ),
 }
 

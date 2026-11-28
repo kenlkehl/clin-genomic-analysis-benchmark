@@ -267,6 +267,10 @@ def _score_or_fail(run_dir: Path) -> None:
               help="Maximum concurrent calls during automatic repair.")
 @click.option("--repair-analyze-timeout", default=None, type=click.IntRange(min=1),
               help="Override the analysis timeout during repair, in seconds.")
+@click.option("--bank", type=click.Choice(["shared", "harder"]), default="shared",
+              show_default=True,
+              help="Question bank: the clear questions of the shared (assess) bank, or the "
+                   "analyze-only bank of harder multistep questions.")
 @click.option("--run-id", default=None)
 @click.option("--verbose", is_flag=True)
 def analyze(agent: str, agent_name: str, cohort: str, question: str | None,
@@ -274,7 +278,7 @@ def analyze(agent: str, agent_name: str, cohort: str, question: str | None,
             agent_retry_base_seconds: float, retry_failures: bool,
             repair_max_passes: int, repair_agent_max_attempts: int,
             repair_max_parallel: int, repair_analyze_timeout: int | None,
-            run_id: str | None, verbose: bool) -> None:
+            bank: str, run_id: str | None, verbose: bool) -> None:
     """Run the analyze task: an agent computes every gold-unambiguous question."""
     import logging as _logging
     _logging.basicConfig(level=_logging.INFO if verbose else _logging.WARNING,
@@ -292,6 +296,7 @@ def analyze(agent: str, agent_name: str, cohort: str, question: str | None,
             agent_max_attempts=agent_max_attempts,
             agent_retry_base_seconds=agent_retry_base_seconds,
             run_id=run_id,
+            bank=bank,
         )
     except AgentIsolationError as exc:
         raise click.ClickException(f"agent isolation failed: {exc}") from exc

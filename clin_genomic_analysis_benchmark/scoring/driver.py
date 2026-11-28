@@ -56,11 +56,11 @@ def _scoring_options(answer_type: str, question, scoring_config: dict) -> dict:
     return {**defaults, **overrides}
 
 
-def _gold_questions(cohorts: list[str]) -> dict[str, dict[str, Any]]:
+def _gold_questions(cohorts: list[str], bank: str = "shared") -> dict[str, dict[str, Any]]:
     """Scoring reads the GOLD bank (out-of-repo)."""
     out: dict[str, dict[str, Any]] = {}
     for cohort_name in cohorts:
-        cqf = q_io.load_gold(cohort_name)
+        cqf = q_io.load_gold(cohort_name, bank)
         if cqf is not None:
             out[cohort_name] = {q.id: q for q in cqf.questions}
     return out
@@ -167,7 +167,10 @@ def score_run(
         )
     scoring_config = load_scoring_config(scoring_config_path)
     cohorts = list(manifest.get("cohorts", []))
-    gold = _gold_questions(cohorts)
+    # Assess always uses the shared bank; an analyze run records the bank it used.
+    bank = ("shared" if task == "assess"
+            else str((manifest.get("settings") or {}).get("bank") or "shared"))
+    gold = _gold_questions(cohorts, bank)
 
     question_scores: list[QuestionScore] = []
     excluded: list[dict[str, str]] = []
@@ -211,7 +214,8 @@ def score_run(
         task=task, run_name=run_name, run_id=manifest.get("run_id") or run_dir.name,
         provenance=provenance, integrity=manifest.get("integrity") or {"status": "unaudited"},
         rulebook=manifest.get("rulebook") or {}, cohorts=cohorts,
-        gold_bank_sha256=q_io.gold_bank_sha256(cohorts),
+        bank=bank,
+        gold_bank_sha256=q_io.gold_bank_sha256(cohorts, bank),
         overall=overall, per_cohort=per_cohort, question_scores=question_scores,
         excluded=excluded, missing=missing,
     )

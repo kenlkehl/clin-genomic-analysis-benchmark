@@ -115,7 +115,7 @@ def test_assess_run_scores_each_component_exactly(tmp_path, monkeypatch):
         integrity={"status": "valid", "boundary": "prompt_only"},
     )
     monkeypatch.setattr(driver.q_io, "load_gold",
-                        lambda cohort: _gold_bank(_ambiguous("outcome", "analysis_plan")))
+                        lambda cohort, bank="shared": _gold_bank(_ambiguous("outcome", "analysis_plan")))
 
     driver.score_run(run_path=str(run_dir))
 
@@ -149,7 +149,7 @@ def test_failed_assess_counts_every_component_wrong(tmp_path, monkeypatch):
     run_dir = tmp_path / "runs" / "assess_model" / "run-1"
     _write_run(run_dir, task="assess", records=[_assess_record(
         {"success": False, "failure_reason": "no JSON object in reply"})])
-    monkeypatch.setattr(driver.q_io, "load_gold", lambda cohort: _gold_bank(_ambiguous("outcome")))
+    monkeypatch.setattr(driver.q_io, "load_gold", lambda cohort, bank="shared": _gold_bank(_ambiguous("outcome")))
 
     driver.score_run(run_path=str(run_dir))
 
@@ -173,7 +173,7 @@ def test_failed_assess_call_is_a_wrong_question(tmp_path, monkeypatch):
         _assess_record({"success": True, "result": _assess_result("outcome")},
                        qid="cohort_1-Q3"),
     ])
-    monkeypatch.setattr(driver.q_io, "load_gold", lambda cohort: _gold_bank(
+    monkeypatch.setattr(driver.q_io, "load_gold", lambda cohort, bank="shared": _gold_bank(
         _unambiguous(answer_type="count", gold_answer={"value": 1}, qid="cohort_1-Q1"),
         _unambiguous(answer_type="count", gold_answer={"value": 1}, qid="cohort_1-Q2"),
         _ambiguous("outcome", qid="cohort_1-Q3")))
@@ -201,7 +201,7 @@ def test_assess_run_lists_gold_questions_it_missed(tmp_path, monkeypatch):
     run_dir = tmp_path / "runs" / "assess_model" / "run-1"
     _write_run(run_dir, task="assess", records=[_assess_record(
         {"success": True, "result": _assess_result()})])
-    monkeypatch.setattr(driver.q_io, "load_gold", lambda cohort: _gold_bank(
+    monkeypatch.setattr(driver.q_io, "load_gold", lambda cohort, bank="shared": _gold_bank(
         _ambiguous("outcome"), _ambiguous("outcome", qid="cohort_1-Q2")))
 
     driver.score_run(run_path=str(run_dir))
@@ -233,7 +233,7 @@ def test_driver_refuses_gold_without_component_review(tmp_path, monkeypatch):
     unreviewed = _gold_bank(Question(
         id="cohort_1-Q1", category=1, text="Legacy question", classification="ambiguous",
         disambiguation_concept_ids=["OUTCOME_METRIC"]))
-    monkeypatch.setattr(driver.q_io, "load_gold", lambda cohort: unreviewed)
+    monkeypatch.setattr(driver.q_io, "load_gold", lambda cohort, bank="shared": unreviewed)
     with pytest.raises(ValueError, match="no component_assessment"):
         driver.score_run(run_path=str(run_dir))
 
@@ -242,7 +242,7 @@ def test_driver_rejects_retired_disambiguation_config(tmp_path, monkeypatch):
     run_dir = tmp_path / "runs" / "assess_model" / "run-1"
     _write_run(run_dir, task="assess", records=[_assess_record(
         {"success": True, "result": _assess_result()})])
-    monkeypatch.setattr(driver.q_io, "load_gold", lambda cohort: _gold_bank(_ambiguous("outcome")))
+    monkeypatch.setattr(driver.q_io, "load_gold", lambda cohort, bank="shared": _gold_bank(_ambiguous("outcome")))
     config = tmp_path / "scoring.yaml"
     config.write_text("disambiguation:\n  correct_concept_points: 1.0\n")
     with pytest.raises(ValueError, match="concept-ID scoring was retired"):
@@ -258,7 +258,7 @@ def test_analyze_run_scores_points_over_gold_unambiguous(tmp_path, monkeypatch):
         _analyze_record(None, qid="cohort_1-Q2", failure_reason="timeout"),
     ], provenance={"model": "claude-opus-5-5", "effort_level": "xhigh",
                    "effort_supported": True})
-    monkeypatch.setattr(driver.q_io, "load_gold", lambda cohort: _gold_bank(
+    monkeypatch.setattr(driver.q_io, "load_gold", lambda cohort, bank="shared": _gold_bank(
         _unambiguous(answer_type="count", gold_answer={"value": 10}),
         _unambiguous(answer_type="count", gold_answer={"value": 5}, qid="cohort_1-Q2"),
         _ambiguous("outcome", qid="cohort_1-Q3"),
@@ -283,7 +283,7 @@ def test_analyze_run_excludes_questions_whose_gold_changed(tmp_path, monkeypatch
     run_dir = tmp_path / "runs" / "agent" / "run-1"
     _write_run(run_dir, task="analyze", records=[
         _analyze_record({"answer_type": "count", "answer": {"value": 10, "n": 10}})])
-    monkeypatch.setattr(driver.q_io, "load_gold", lambda cohort: _gold_bank(
+    monkeypatch.setattr(driver.q_io, "load_gold", lambda cohort, bank="shared": _gold_bank(
         _ambiguous("outcome"),
         _unambiguous(answer_type="count", gold_answer={"value": 5}, qid="cohort_1-Q2")))
 
@@ -303,7 +303,7 @@ def test_question_filter_does_not_report_missing_questions(tmp_path, monkeypatch
     run_dir = tmp_path / "runs" / "agent" / "run-1"
     _write_run(run_dir, task="analyze", settings={"question_filter": "cohort_1-Q1"},
                records=[_analyze_record({"answer_type": "count", "answer": {"value": 10}})])
-    monkeypatch.setattr(driver.q_io, "load_gold", lambda cohort: _gold_bank(
+    monkeypatch.setattr(driver.q_io, "load_gold", lambda cohort, bank="shared": _gold_bank(
         _unambiguous(answer_type="count", gold_answer={"value": 10}),
         _unambiguous(answer_type="count", gold_answer={"value": 5}, qid="cohort_1-Q2")))
 
@@ -329,7 +329,7 @@ def test_unanswerable_gold_skips_answer_type_check(
         _analyze_record({"answer_type": "pvalue", "answer": agent_answer})])
     gold = _unambiguous(answer_type="categorical",
                         gold_answer={"value": "Not estimable: separation", "unanswerable": True})
-    monkeypatch.setattr(driver.q_io, "load_gold", lambda cohort: _gold_bank(gold))
+    monkeypatch.setattr(driver.q_io, "load_gold", lambda cohort, bank="shared": _gold_bank(gold))
 
     driver.score_run(run_path=str(run_dir))
 
@@ -349,7 +349,7 @@ def test_answerable_gold_keeps_answer_type_check(tmp_path, monkeypatch):
     gold = _unambiguous(answer_type="hazard_ratio_with_ci",
                         gold_answer={"value": 1.5, "ci_low": 1.1, "ci_high": 2.0,
                                      "p_value": 0.04})
-    monkeypatch.setattr(driver.q_io, "load_gold", lambda cohort: _gold_bank(gold))
+    monkeypatch.setattr(driver.q_io, "load_gold", lambda cohort, bank="shared": _gold_bank(gold))
 
     driver.score_run(run_path=str(run_dir))
 
@@ -452,7 +452,7 @@ def scored_pair(tmp_path, monkeypatch):
                       _unambiguous(answer_type="count", gold_answer={"value": 5},
                                    qid="cohort_1-Q2"),
                       _ambiguous("outcome", qid="cohort_1-Q3"))
-    monkeypatch.setattr(driver.q_io, "load_gold", lambda cohort: gold)
+    monkeypatch.setattr(driver.q_io, "load_gold", lambda cohort, bank="shared": gold)
     monkeypatch.setattr(combine, "RUNS_DIR", tmp_path / "runs")
     assess_dir = tmp_path / "runs" / "assess_model" / "run-a"
     _write_run(assess_dir, task="assess", provenance={"model": "m-assess"}, records=[
@@ -539,3 +539,29 @@ def test_subtask_weights_are_validated():
     # A task with nothing to score drops out and the other carries the headline.
     assert combine.weighted_score({"assess": 0.6, "analyze": None},
                                   {"assess": 0.5, "analyze": 0.5}) == 0.6
+
+
+def test_combine_accepts_a_harder_bank_analyze_run(scored_pair):
+    assess_dir, analyze_dir = scored_pair
+    card = _scorecard(analyze_dir)
+    card["bank"] = "harder"
+    card["gold_bank_sha256"] = "harder-bank-hash"
+    (analyze_dir / "scorecard.json").write_text(json.dumps(card))
+    out = combine.combine_runs(assess_run=assess_dir, analyze_run=analyze_dir)
+    combined = _scorecard(out)
+    assert combined["mismatches_allowed"] == []
+    assert combined["analyze_bank"] == "harder"
+    assert combined["analyze_gold_bank_sha256"] == "harder-bank-hash"
+    assert "Analyze question bank**: `harder`" in (out / "scorecard.md").read_text()
+
+
+def test_banks_resolve_to_separate_paths(monkeypatch, tmp_path):
+    from clin_genomic_analysis_benchmark import config
+    from clin_genomic_analysis_benchmark.questions import io as q_io
+    monkeypatch.setenv("CLINGEN_GOLD_ROOT", str(tmp_path))
+    assert q_io.gold_yaml_path("c") == tmp_path / "questions" / "c.yaml"
+    assert q_io.gold_yaml_path("c", "harder") == tmp_path / "analyze_bank" / "questions" / "c.yaml"
+    assert q_io.public_yaml_path("c") == config.QUESTIONS_DIR / "c.yaml"
+    assert q_io.public_yaml_path("c", "harder") == config.HARDER_QUESTIONS_DIR / "c.yaml"
+    with pytest.raises(ValueError, match="unknown question bank"):
+        q_io.gold_yaml_path("c", "other")

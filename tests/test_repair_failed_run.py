@@ -119,12 +119,12 @@ def _patch_repair_environment(monkeypatch, *, gold_questions, public_questions):
     monkeypatch.setattr(
         repair.q_io,
         "load_gold",
-        lambda cohort: SimpleNamespace(questions=gold_questions),
+        lambda cohort, bank="shared": SimpleNamespace(questions=gold_questions),
     )
     monkeypatch.setattr(
         repair.q_io,
         "load_public",
-        lambda cohort: SimpleNamespace(questions=public_questions),
+        lambda cohort, bank="shared": SimpleNamespace(questions=public_questions),
     )
     monkeypatch.setattr(repair, "get_cohort", lambda cohort: SimpleNamespace(name=cohort))
     monkeypatch.setattr(repair, "require_supported_adapter", lambda command: "test")

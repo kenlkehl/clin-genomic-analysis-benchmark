@@ -33,6 +33,7 @@ class Scorecard:
     question_scores: list[QuestionScore]
     excluded: list[dict[str, str]] = field(default_factory=list)
     missing: list[dict[str, str]] = field(default_factory=list)
+    bank: str = "shared"
 
 
 def pct(value: Optional[float]) -> str:
@@ -88,6 +89,10 @@ def _header(lines: list[str], card: Scorecard) -> None:
             f"{adjudication.get('policy', 'unspecified')}`; original postflight findings "
             "remain in the scorecard")
     lines.extend(provenance_lines(card.provenance, card.task))
+    if card.task == "analyze":
+        lines.append(f"- **Question bank**: `{card.bank}`"
+                     + (" (analyze-only harder multistep questions)" if card.bank == "harder"
+                        else " (clear questions of the shared assess bank)"))
     lines.append(f"- **Cohorts**: {len(card.per_cohort)}")
     lines.append(f"- **Questions scored**: {card.overall.n}")
     if card.missing:
@@ -273,6 +278,7 @@ def to_dict(card: Scorecard) -> dict[str, Any]:
         "integrity": card.integrity,
         "rulebook": card.rulebook,
         "cohorts": card.cohorts,
+        "bank": card.bank,
         "gold_bank_sha256": card.gold_bank_sha256,
         "coverage": {"missing_from_run": card.missing, "excluded": card.excluded},
         "overall": _agg_to_dict(card.overall),
