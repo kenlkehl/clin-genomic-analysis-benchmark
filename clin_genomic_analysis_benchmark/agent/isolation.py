@@ -713,14 +713,50 @@ def _validate_host_mounts(
     return cohort, dictionary, scratch
 
 
-def _copy_scratch_tree(*, source: Path, destination: Path) -> None:
+def _clear_destination(target: Path, *, keep_directory: bool) -> None:
+    """Remove whatever occupies ``target`` so a copy never writes through it."""
+    try:
+        mode = target.lstat().st_mode
+    except FileNotFoundError:
+        return
+    if stat.S_ISDIR(mode):
+        if not keep_directory:
+            shutil.rmtree(target)
+        return
+    target.unlink()
+
+
+def _describe_skipped_entry(path: Path, relative: Path, mode: int) -> str:
+    if stat.S_ISLNK(mode):
+        try:
+            link_target = os.readlink(path)
+        except OSError:
+            link_target = "<unreadable>"
+        return f"{relative} (symlink to {link_target[:300]!r})"
+    return f"{relative} (not a regular file or directory)"
+
+
+def _copy_scratch_tree(*, source: Path, destination: Path) -> list[str]:
     """Copy a scratch tree without following model-controlled filesystem links.
 
     The sandbox binds ``destination`` rather than the real run directory. This
     keeps the host-side run path out of procfs mount metadata while preserving
     scratch files between harness retries.
+
+    Only regular files and directories are copied. Symlinks and special files
+    (a Python virtual environment an agent creates has links such as
+    ``bin/python``) are never followed or copied. Each one is reported on
+    stderr with its relative path and, for a link, its target text; the
+    adapter's stderr goes to the question's agent log, so the forbidden-marker
+    audit still sees where the link pointed. Whatever already occupies a
+    destination path is removed before the copy, so a read-only file from an
+    earlier sync (venv ``activate`` scripts are read-only) cannot block a
+    retry and nothing is ever written through an existing entry.
+
+    Returns the skipped entries' descriptions.
     """
     destination.mkdir(mode=0o700, parents=True, exist_ok=True)
+    skipped: list[str] = []
     for path in sorted(source.rglob("*")):
         relative = path.relative_to(source)
         target = destination / relative
@@ -730,15 +766,19 @@ def _copy_scratch_tree(*, source: Path, destination: Path) -> None:
             raise AgentIsolationError(
                 f"could not inspect scratch artifact {relative}: {exc}"
             ) from exc
-        if stat.S_ISLNK(mode):
-            raise AgentIsolationError(f"scratch artifact is a symlink: {relative}")
         if stat.S_ISDIR(mode):
+            _clear_destination(target, keep_directory=True)
             target.mkdir(mode=0o700, parents=True, exist_ok=True)
             continue
         if not stat.S_ISREG(mode):
-            raise AgentIsolationError(f"scratch artifact is not a regular file: {relative}")
+            skipped.append(_describe_skipped_entry(path, relative, mode))
+            continue
         target.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        _clear_destination(target, keep_directory=False)
         shutil.copy2(path, target)
+    for note in skipped:
+        print(f"clingen sandbox: scratch entry not copied: {note}", file=sys.stderr)
+    return skipped
 
 
 def _sync_staged_scratch(*, staged: Path, host: Path) -> None:

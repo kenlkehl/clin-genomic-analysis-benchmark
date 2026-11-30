@@ -292,6 +292,75 @@ def test_preflight_and_forbidden_marker_audit(tmp_path):
     }]
 
 
+def test_scratch_copy_skips_links_and_replaces_existing_entries(tmp_path, capsys):
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    (outside / "secret.txt").write_text("do not copy")
+    source = tmp_path / "source"
+    (source / "venv" / "bin").mkdir(parents=True)
+    (source / "analysis.py").write_text("print(1)\n")
+    activate = source / "venv" / "bin" / "activate"
+    activate.write_text("new activate\n")
+    activate.chmod(0o444)
+    (source / "venv" / "bin" / "python").symlink_to("/usr/bin/python3")
+    (source / "outside-dir").symlink_to(outside)
+    (source / "was-a-dir").write_text("now a file\n")
+
+    destination = tmp_path / "destination"
+    (destination / "venv" / "bin").mkdir(parents=True)
+    stale = destination / "venv" / "bin" / "activate"
+    stale.write_text("old activate\n")
+    stale.chmod(0o444)
+    (destination / "was-a-dir").mkdir()
+    (destination / "was-a-dir" / "old.txt").write_text("old\n")
+
+    skipped = isolation._copy_scratch_tree(source=source, destination=destination)
+
+    assert sorted(skipped) == [
+        f"outside-dir (symlink to {str(outside)!r})",
+        "venv/bin/python (symlink to '/usr/bin/python3')",
+    ]
+    assert "scratch entry not copied: venv/bin/python" in capsys.readouterr().err
+    assert (destination / "analysis.py").read_text() == "print(1)\n"
+    assert stale.read_text() == "new activate\n"
+    assert (destination / "was-a-dir").read_text() == "now a file\n"
+    assert not (destination / "venv" / "bin" / "python").exists()
+    assert not (destination / "outside-dir").exists()
+    assert not any(p.is_symlink() for p in destination.rglob("*"))
+    assert isolation.audit_agent_artifacts(destination) == []
+
+
+def test_agent_virtualenv_in_scratch_survives_retries(tmp_path):
+    cohort, dictionary, scratch = _mounts(tmp_path)
+    script = (
+        "mkdir -p /work/venv/bin && ln -sf /usr/bin/python3 /work/venv/bin/python"
+        " && rm -f /work/venv/bin/activate && echo activate > /work/venv/bin/activate"
+        " && chmod 444 /work/venv/bin/activate && echo done > /work/out.txt"
+    )
+    for _ in range(2):
+        with isolation.sandboxed_agent_command(
+            ["/bin/sh", "-c", script],
+            cohort_dir=cohort,
+            data_dictionary_path=dictionary,
+            scratch_dir=scratch,
+            environment={},
+            home_kind="none",
+        ) as launch:
+            proc = subprocess.run(
+                launch.command,
+                env=launch.environment,
+                capture_output=True,
+                text=True,
+                timeout=20,
+            )
+        assert proc.returncode == 0, proc.stderr
+
+    assert (scratch / "out.txt").read_text() == "done\n"
+    assert (scratch / "venv" / "bin" / "activate").read_text() == "activate\n"
+    assert not (scratch / "venv" / "bin" / "python").exists()
+    assert isolation.audit_agent_artifacts(scratch) == []
+
+
 def test_unregistered_adapter_fails_closed():
     with pytest.raises(isolation.AgentIsolationError, match="not registered"):
         isolation.require_supported_adapter("bash adapters/custom/run.sh")
