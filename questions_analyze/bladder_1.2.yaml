@@ -1,5 +1,5 @@
 cohort: bladder_1.2
-generated_at: '2026-11-30T14:19:01.594737Z'
+generated_at: '2026-11-30T16:49:58.806307Z'
 model: harder analyze pass (drafted by claude-opus-5-5, approved by the PI one at
   a time)
 schema_version: '2'
@@ -53,7 +53,8 @@ questions:
   category: 5
   text: 'Among patients with advanced bladder cancer (Stage IV at diagnosis, or Stage
     I-III at diagnosis with a later distant metastasis, as the data source records
-    distant metastases and their dates) whose first-line regimen contained cisplatin
+    distant metastases and their dates; Stage I-III includes cancers recorded only
+    as Stage I-III, not otherwise specified) whose first-line regimen contained cisplatin
     or carboplatin and no immune checkpoint inhibitor, excluding patients whose first-line
     regimen was a clinical-trial regimen, what is the distribution of each patient''s
     best radiologist-assessed change in cancer status during the first six months
@@ -76,7 +77,8 @@ questions:
 - id: bladder_1.2-H45ea5e4b
   category: 2
   text: 'Among patients whose bladder cancer arose in the urinary bladder and was
-    Stage I-III at diagnosis, fit a Cox proportional-hazards model for overall survival
+    Stage I-III at diagnosis (including cancers recorded only as Stage I-III, not
+    otherwise specified), fit a Cox proportional-hazards model for overall survival
     from diagnosis, with risk-set adjustment for delayed entry (left-truncating at
     the earliest NGS report date for that cancer). Patients whose cigarette use at
     diagnosis is unknown are excluded. The model has exactly these terms, with no
@@ -164,7 +166,8 @@ questions:
   category: 6
   text: 'Among patients with advanced bladder cancer (Stage IV at diagnosis, or Stage
     I-III at diagnosis with a later distant metastasis, as the data source records
-    distant metastases and their dates) whose first-line regimen contained cisplatin
+    distant metastases and their dates; Stage I-III includes cancers recorded only
+    as Stage I-III, not otherwise specified) whose first-line regimen contained cisplatin
     or carboplatin and no immune checkpoint inhibitor, excluding patients whose first-line
     regimen was a clinical-trial regimen, what is the hazard ratio (95% CI, p-value)
     for overall survival from the start of the first-line regimen comparing patients
@@ -200,7 +203,8 @@ questions:
   category: 7
   text: 'Among patients with advanced bladder cancer (Stage IV at diagnosis, or Stage
     I-III at diagnosis with a later distant metastasis, as the data source records
-    distant metastases and their dates) whose first-line regimen contained cisplatin
+    distant metastases and their dates; Stage I-III includes cancers recorded only
+    as Stage I-III, not otherwise specified) whose first-line regimen contained cisplatin
     or carboplatin, excluding patients whose first-line regimen was a clinical-trial
     regimen, fit a Cox proportional-hazards model for overall survival from the start
     of the first-line regimen, with risk-set adjustment for delayed entry (left-truncating
