@@ -1,27 +1,63 @@
 cohort: breast_1.2
-generated_at: '2026-11-26T16:43:50.460028Z'
+generated_at: '2026-12-02T15:44:58.187430Z'
 model: claude-opus-4-8@vertex
 schema_version: '2'
 questions:
 - id: breast_1.2-Q0ed39ff9
-  category: 1
-  text: How many female patients in the breast cancer cohort were younger than 40
-    at breast cancer diagnosis? (Restrict to cancers the data source records as breast
-    cancer rather than breast sarcoma.)
+  category: 4
+  text: 'Among female patients whose breast cancer was hormone-receptor-positive and
+    HER2-negative at diagnosis, Stage I, II, or III at diagnosis (including cancers
+    recorded only as Stage I-III, not otherwise specified), and diagnosed when they
+    were younger than 45, what is the distribution of the first endocrine therapy
+    for that cancer? Ignore clinical-trial regimens entirely. Include only patients
+    who died within 730 days of diagnosis or were followed for at least 730 days after
+    diagnosis (follow-up runs to the date of death, or to the last known alive date
+    for patients not known to have died). The first endocrine therapy is the earliest-starting
+    regimen for that cancer containing tamoxifen, toremifene, anastrozole, letrozole,
+    or exemestane that starts within 730 days after diagnosis (if several such regimens
+    start on that same day, consider them together). It counts as accompanied by ovarian
+    suppression if the patient received goserelin, leuprolide, triptorelin, or histrelin
+    for that cancer starting from 180 days before to 180 days after the first endocrine
+    therapy''s start date, inclusive. Report the proportion of patients in each of
+    these categories: ''Tamoxifen without ovarian suppression'' (the first endocrine
+    therapy contains tamoxifen or toremifene and no aromatase inhibitor, with no accompanying
+    ovarian suppression), ''Tamoxifen with ovarian suppression'' (the same, with accompanying
+    ovarian suppression), ''Aromatase inhibitor'' (the first endocrine therapy contains
+    anastrozole, letrozole, or exemestane, with or without ovarian suppression), and
+    ''No endocrine therapy'' (no such regimen starts within 730 days after diagnosis),
+    with all patients in the population as the denominator. (Restrict to cancers the
+    data source records as breast cancer rather than breast sarcoma.)'
 - id: breast_1.2-Q438e2904
   category: 4
-  text: Among patients with Stage IV breast cancer at diagnosis, what is the median
-    number of cancer-directed regimens received for that cancer, counting each course
-    of treatment as a separate regimen even when it repeats earlier drugs? (Restrict
-    to cancers the data source records as breast cancer rather than breast sarcoma.)
+  text: Among patients whose breast cancer was Stage IV at diagnosis, what is the
+    mean number of regimens for that cancer that started within 1,826 days (five years)
+    after diagnosis, with a t-based 95% CI? Count each regimen recorded by the data
+    source as one regimen, even when it repeats drugs from an earlier regimen, and
+    include clinical-trial regimens. Do not count regimens that consist only of an
+    LHRH agonist (goserelin, leuprolide, triptorelin, or histrelin). Patients with
+    no such regimen in that window count as zero. (Restrict to cancers the data source
+    records as breast cancer rather than breast sarcoma.)
 - id: breast_1.2-Q522c00c5
   category: 6
-  text: Among patients with Stage IV breast cancer at diagnosis, what is the hazard
-    ratio for overall survival from diagnosis comparing patients whose first sequenced
-    specimen had a TP53 mutation versus patients whose first sequenced specimen did
-    not, with risk-set adjustment for delayed cohort entry (left-truncating at the
-    NGS testing date)? (Restrict to cancers the data source records as breast cancer
-    rather than breast sarcoma.)
+  text: 'Among patients whose breast cancer was Stage IV at diagnosis and whose subtype
+    at diagnosis, as the data source records it, is HR-positive/HER2-negative, HER2-positive
+    (HR-positive or HR-negative), or triple-negative (patients with no recorded subtype
+    are excluded), excluding patients with no first sequenced specimen of that cancer
+    (the specimen with the earliest sequencing report; if several share that date,
+    each of them) on a panel covering TP53, fit a Cox proportional-hazards model for
+    overall survival from diagnosis, stratified by subtype in those three groups (a
+    separate baseline hazard for each), with risk-set adjustment for delayed entry
+    (left-truncating at the NGS testing date). The model has exactly these terms,
+    with no others, named as follows: tp53_mut, 1 if any non-synonymous TP53 mutation
+    is found on that first sequenced specimen, otherwise 0; liver_mets, 1 if the sites
+    of distant metastasis at diagnosis recorded for that cancer include the liver,
+    otherwise 0; bone_only, 1 if at least one site of distant metastasis at diagnosis
+    is recorded for that cancer and every recorded site is a bone (bone marrow counts
+    as bone), otherwise 0; and age_per_10y, exact age at diagnosis in years (days
+    from date of birth to diagnosis divided by 365.25) divided by 10, entered as a
+    single continuous linear term. Report the hazard ratio, 95% CI, and p-value for
+    each term. (Restrict to cancers the data source records as breast cancer rather
+    than breast sarcoma.)'
 - id: breast_1.2-Q8d040027
   category: 7
   text: Among patients whose breast cancer was Stage IV and triple-negative at diagnosis,
@@ -39,20 +75,40 @@ questions:
     breast cancer rather than breast sarcoma.)
 - id: breast_1.2-Qa6ab70c3
   category: 5
-  text: Among patients with Stage IV breast cancer at diagnosis, what is the median
-    overall survival in months from diagnosis with 95% confidence interval, with risk-set
-    adjustment for delayed cohort entry (left-truncating at NGS testing date)? (Restrict
-    to cancers the data source records as breast cancer rather than breast sarcoma.)
+  text: Among patients whose breast cancer spread to the brain, as the data source
+    records distant metastases by site and their dates (whether present at diagnosis
+    or found later, and whatever the stage at diagnosis), what is the median overall
+    survival in months from the date of the first brain metastasis, with 95% CI, with
+    risk-set adjustment for delayed entry (left-truncating at the NGS testing date)?
+    A month is 30.4375 days. (Restrict to cancers the data source records as breast
+    cancer rather than breast sarcoma.)
 - id: breast_1.2-Qd9af976f
   category: 4
-  text: Among patients whose breast cancer was HR-positive and HER2-negative at diagnosis,
-    what proportion ever received a CDK4/6 inhibitor for that cancer? Assume any clinical-trial
-    regimen did not contain a CDK4/6 inhibitor. (Restrict to cancers the data source
-    records as breast cancer rather than breast sarcoma.)
+  text: Among patients with advanced breast cancer whose subtype at diagnosis, as
+    the data source records it, was HR-positive/HER2-negative, what proportion, with
+    95% Wilson CI, started a regimen for that cancer containing palbociclib, ribociclib,
+    or abemaciclib within 365 days after the onset of advanced disease (from the onset
+    date through day 365)? A cancer is advanced if it was Stage IV at diagnosis, or
+    if it was Stage I-III at diagnosis (including cancers recorded only as Stage I-III,
+    not otherwise specified) and later had a distant metastasis, as the data source
+    records distant metastases and their dates. The onset of advanced disease is the
+    diagnosis date for a Stage IV cancer and the date of the first distant metastasis
+    otherwise. Include only patients who died within 365 days of the onset or were
+    followed for at least 365 days after it (follow-up runs to the date of death,
+    or to the last known alive date for patients not known to have died). Assume any
+    clinical-trial regimen did not contain these drugs. (Restrict to cancers the data
+    source records as breast cancer rather than breast sarcoma.)
 - id: breast_1.2-Qeda1eecf
   category: 1
-  text: What proportion of patients in the breast cancer cohort are non-white (using
-    primary race; treat 'Other' and 'Unknown' as not non-white; ignore Hispanic ethnicity)?
+  text: 'In the breast cancer cohort (all patients), what proportion of patients falls
+    in each race and ethnicity group? Classify each patient into the first group that
+    applies: ''Hispanic'', any recorded Spanish, Hispanic, or Latino origin of any
+    kind, including origin identified by surname only, whatever the race; then, by
+    the primary race recorded for the patient, ''Non-Hispanic White'', ''Non-Hispanic
+    Black'', ''Non-Hispanic Asian'' (any Asian race category), and ''Other or unknown''
+    (any other primary race, or race unknown). Patients whose Hispanic origin is unknown
+    are classified by race alone, as if non-Hispanic. Report the proportion in each
+    group, with all patients in the cohort as the denominator.'
 - id: breast_1.2-Q080cf2ee
   category: 2
   text: What proportion of patients in the breast cancer cohort were diagnosed with
@@ -77,13 +133,26 @@ questions:
     at the NGS testing date)? Assume any clinical-trial regimen did not contain palbociclib.
 - id: breast_1.2-Q1e90a8f5
   category: 3
-  text: Among patients whose breast cancer was triple-negative at diagnosis, what
-    proportion had a TP53 mutation? (Restrict to cancers the data source records as
+  text: Among patients whose breast cancer was HR-positive/HER2-negative at diagnosis,
+    as the data source records the subtype, and who have at least one sequenced specimen
+    of that cancer whose tissue was collected at least 90 days after the start of
+    their first regimen for that cancer containing anastrozole, letrozole, or exemestane,
+    what proportion, with 95% Wilson CI, had any non-synonymous ESR1 mutation on any
+    such specimen? Ignore clinical-trial regimens entirely. Specimens with no recorded
+    collection date do not count. (Restrict to cancers the data source records as
     breast cancer rather than breast sarcoma.)
 - id: breast_1.2-Q2e82fad9
-  category: 1
-  text: What is the median age at first breast cancer diagnosis (in years), with 95%
-    CI, among unique patients in the cohort?
+  category: 4
+  text: Among women whose breast cancer was HR-positive/HER2-negative at diagnosis,
+    as the data source records the subtype, and Stage I, II, or III at diagnosis (including
+    cancers recorded only as Stage I-III, not otherwise specified), what proportion,
+    with 95% Wilson CI, had a recurrence of that cancer within 1,826 days (five years)
+    after diagnosis? Include only patients who died within five years of diagnosis
+    or were followed for at least five years after it (follow-up runs to the date
+    of death, or to the last known alive date for patients not known to have died);
+    patients who died without a recurrence within five years count as not having had
+    one. (Restrict to cancers the data source records as breast cancer rather than
+    breast sarcoma.)
 - id: breast_1.2-Q32e231ae
   category: 7
   text: Among patients whose breast cancer was Stage IV and HR-positive, HER2-negative
@@ -140,9 +209,14 @@ questions:
     cohort entry (left-truncating at NGS testing date)?
 - id: breast_1.2-Q3d022b1f
   category: 2
-  text: How many patients in the breast cohort had stage IV breast cancer at initial
-    diagnosis? (Restrict to cancers the data source records as breast cancer rather
-    than breast sarcoma.)
+  text: How many patients in the breast cancer cohort had breast cancer that was Stage
+    IV at diagnosis and have at least one sequenced specimen of that cancer whose
+    tissue was collected on or before the start date of their first regimen for that
+    cancer? When finding the first regimen, do not count regimens consisting only
+    of an LHRH agonist (goserelin, leuprolide, triptorelin, or histrelin), and do
+    count clinical-trial regimens. Patients with no such regimen count if they have
+    any sequenced specimen of that cancer with a recorded collection date. (Restrict
+    to cancers the data source records as breast cancer rather than breast sarcoma.)
 - id: breast_1.2-Q4a538b91
   category: 8
   text: Among patients with metastatic breast cancer (Stage IV at diagnosis, or a
@@ -168,8 +242,16 @@ questions:
     inhibitor, an aromatase inhibitor, or fulvestrant.
 - id: breast_1.2-Q563e05a4
   category: 3
-  text: Across all sequenced specimens in the breast cancer cohort, how many specimens
-    have a high-level ERBB2 amplification?
+  text: Among patients whose breast cancer was HER2-low at diagnosis (a HER2 immunohistochemistry
+    score of 1+, or a score of 2+ whose overall HER2 result, as the data source summarizes
+    it, is negative), what proportion, with 95% Wilson CI, have an ERBB2 low-level
+    gain or amplification (copy-number value 1 or 2) on the first sequenced specimen
+    of that cancer (the specimen with the earliest sequencing report; if several share
+    that date, any of them)? Read a specimen only if it has copy-number results from
+    a sequencing panel whose copy-number calls report low-level changes (values 1
+    and -1) as well as amplifications and deep deletions; patients with no such first
+    sequenced specimen are excluded. (Restrict to cancers the data source records
+    as breast cancer rather than breast sarcoma.)
 - id: breast_1.2-Q7e4e718d
   category: 6
   text: Among patients whose breast cancer was HER2-positive at diagnosis and who
@@ -181,10 +263,23 @@ questions:
     at the NGS testing date)? Assume any clinical-trial regimen did not contain trastuzumab.
 - id: breast_1.2-Q81d813d0
   category: 4
-  text: What proportion of patients in the breast cohort ever received a regimen containing
-    trastuzumab (Herceptin) for their breast cancer? Assume any clinical-trial regimen
-    did not contain trastuzumab. (Restrict to cancers the data source records as breast
-    cancer rather than breast sarcoma.)
+  text: Among patients whose breast cancer was HER2-positive at diagnosis, as the
+    data source records the subtype (HR-positive or HR-negative), and Stage I, II,
+    or III at diagnosis (including cancers recorded only as Stage I-III, not otherwise
+    specified), and whose first trastuzumab for that cancer started within 365 days
+    after diagnosis, what proportion, with 95% Wilson CI, received trastuzumab for
+    at least 330 days? Count any form of trastuzumab (including subcutaneous trastuzumab,
+    the pertuzumab-trastuzumab co-formulation, trastuzumab emtansine, and trastuzumab
+    deruxtecan), and ignore clinical-trial regimens entirely. The trastuzumab course
+    is every regimen for that cancer in which trastuzumab started within 455 days
+    after the first trastuzumab start. Its duration runs from the first trastuzumab
+    start date to the latest trastuzumab last date in those regimens, where trastuzumab's
+    last date is its end date if the data source records it as discontinued, and otherwise
+    its last known administration date. Include only patients who died within 330
+    days after the first trastuzumab start or were followed for at least 330 days
+    after it (follow-up runs to the date of death, or to the last known alive date
+    for patients not known to have died). (Restrict to cancers the data source records
+    as breast cancer rather than breast sarcoma.)
 - id: breast_1.2-Q8a4babcc
   category: 5
   text: Among patients whose breast cancer was triple-negative at diagnosis, became
@@ -194,14 +289,28 @@ questions:
     at NGS testing date)?
 - id: breast_1.2-Q8d802225
   category: 7
-  text: Among patients whose breast cancer was Stage IV and HER2-positive at diagnosis
-    and whose first-line regimen contained trastuzumab (not a trastuzumab antibody–drug
-    conjugate), what is the hazard ratio (with 95% CI and p-value) for overall survival
-    comparing regimens that also contained pertuzumab versus regimens without pertuzumab,
-    with risk-set adjustment for delayed cohort entry (left-truncating at the NGS
-    testing date), excluding patients whose first-line regimen was a clinical-trial
-    regimen? (Count each BPC regimen record as a regimen, including separately curated
-    LHRH-agonist records.)
+  text: 'Among patients with advanced breast cancer whose subtype at diagnosis, as
+    the data source records it, was HER2-positive (HR-positive or HR-negative), whose
+    first-line regimen contained trastuzumab (not a trastuzumab antibody-drug conjugate),
+    excluding patients whose first-line regimen was a clinical-trial regimen, fit
+    a Cox proportional-hazards model for overall survival from the start of the first-line
+    regimen, with risk-set adjustment for delayed entry (left-truncating at the NGS
+    testing date). A cancer is advanced if it was Stage IV at diagnosis, or if it
+    was Stage I-III at diagnosis (including cancers recorded only as Stage I-III,
+    not otherwise specified) and later had a distant metastasis, as the data source
+    records distant metastases and their dates. The first-line regimen is the first
+    regimen for that cancer that started on or after the onset of advanced disease
+    (the diagnosis date for a Stage IV cancer, and the date of the first distant metastasis
+    otherwise), not counting regimens that consist only of an LHRH agonist (goserelin,
+    leuprolide, triptorelin, or histrelin). Patients with no such regimen are not
+    included. The model has exactly these terms, with no others, named as follows:
+    pertuzumab, 1 if the first-line regimen contained pertuzumab, otherwise 0; recurrent,
+    1 if the cancer was Stage I-III at diagnosis and 0 if it was Stage IV; hr_positive,
+    1 if the subtype at diagnosis was HR-positive, otherwise 0; and age_per_10y, exact
+    age at the start of the first-line regimen in years (days from date of birth to
+    the regimen start date divided by 365.25) divided by 10, entered as a single continuous
+    linear term. Report the hazard ratio, 95% CI, and p-value for each term. (Restrict
+    to cancers the data source records as breast cancer rather than breast sarcoma.)'
 - id: breast_1.2-Q993b440a
   category: 3
   text: In the breast cancer cohort, how many patients had a tumor that was ERBB2-mutant
@@ -239,10 +348,16 @@ questions:
     partner gene) on any sequenced specimen?
 - id: breast_1.2-Qdc5b5eb2
   category: 4
-  text: How many patients in the breast cancer cohort ever received endocrine therapy
-    (tamoxifen, toremifene, anastrozole, letrozole, exemestane, fulvestrant, goserelin,
-    leuprolide, or triptorelin) for their breast cancer? Assume any clinical-trial
-    regimen did not contain these drugs.
+  text: Among patients whose breast cancer was HR-positive/HER2-negative at diagnosis,
+    as the data source records the subtype, and Stage I, II, or III at diagnosis (including
+    cancers recorded only as Stage I-III, not otherwise specified), whose cancer later
+    had a distant metastasis, as the data source records distant metastases and their
+    dates, and who received adjuvant endocrine therapy (a regimen for that cancer
+    containing tamoxifen, toremifene, anastrozole, letrozole, or exemestane that started
+    on or after the diagnosis date and before the first distant metastasis), what
+    proportion, with 95% Wilson CI, had endocrine-resistant disease at the time of
+    the distant metastasis? Ignore clinical-trial regimens entirely. (Restrict to
+    cancers the data source records as breast cancer rather than breast sarcoma.)
 - id: breast_1.2-Qdce7a7df
   category: 1
   text: Among patients whose breast cancer was triple-negative at diagnosis, what

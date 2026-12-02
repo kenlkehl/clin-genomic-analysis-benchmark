@@ -1,0 +1,103 @@
+cohort: crc_2.0_public
+generated_at: '2026-12-02T15:44:58.786153Z'
+model: harder analyze pass (drafted by claude-opus-5-5, approved by the PI one at
+  a time)
+schema_version: '2'
+questions:
+- id: crc_2.0_public-H0356f2dd
+  category: 3
+  text: In the colorectal cancer cohort, among patients with at least one conclusive
+    mismatch-repair or microsatellite-instability result on any pathology report (a
+    mismatch-repair immunohistochemistry result of proficient or deficient, or a PCR
+    microsatellite result of stable, low instability, or high instability), what proportion,
+    with 95% Wilson CI, had deficient mismatch repair or high microsatellite instability
+    on at least one such result? (Include the full colorectal cancer cohort — colon
+    primaries, rectal/rectosigmoid primaries, and unspecified colorectal primaries.)
+- id: crc_2.0_public-H0f6de4fb
+  category: 2
+  text: Among patients whose colorectal cancer was a rectal cancer, by the data source's
+    site category, and Stage I, II, or III at diagnosis (including cancers recorded
+    only as Stage I-III, not otherwise specified), whose primary tumor was resected
+    with an assessable circumferential (radial) margin, what proportion, with 95%
+    Wilson CI, had a positive margin, meaning tumor within 1 mm of the margin (a recorded
+    distance of 1 mm or less)? A margin recorded as clear without a distance, described
+    only as at least some distance, or recorded as 100 mm or greater counts as negative.
+    Exclude patients whose margin was not documented, could not be assessed, or was
+    not applicable, and patients whose primary tumor was not resected.
+- id: crc_2.0_public-H1574f462
+  category: 1
+  text: In the colorectal cancer cohort, what proportion of patients, with 95% Wilson
+    CI, had another cancer diagnosed before their colorectal cancer? Count any cancer
+    of any type that the data source records for the patient, including an earlier
+    colorectal cancer, if it was diagnosed at least one day before the colorectal
+    cancer; a cancer diagnosed on the same day does not count. (Include the full colorectal
+    cancer cohort — colon primaries, rectal/rectosigmoid primaries, and unspecified
+    colorectal primaries.)
+- id: crc_2.0_public-H1b53c7e3
+  category: 4
+  text: Among patients whose colorectal cancer was Stage IV at diagnosis and whose
+    first regimen for that cancer starting on or after the diagnosis date consisted
+    of oxaliplatin with fluorouracil or capecitabine, with or without bevacizumab
+    and with or without leucovorin, and no other drugs, excluding patients whose first
+    regimen was a clinical-trial regimen, what is the median time to oxaliplatin discontinuation
+    in months (30.4375 days), with 95% CI? Time runs from oxaliplatin's first administration
+    in that regimen to the end date of oxaliplatin if the data source records it as
+    discontinued, or to death if that comes first without a recorded discontinuation.
+    Patients alive and not recorded as having discontinued oxaliplatin are censored
+    at their last known oxaliplatin administration. (Include the full colorectal cancer
+    cohort — colon primaries, rectal/rectosigmoid primaries, and unspecified colorectal
+    primaries.)
+- id: crc_2.0_public-H36e76d7b
+  category: 1
+  text: 'Among patients in the colorectal cancer cohort who died, what proportion
+    falls in each combination of sex and timely hospice enrollment: ''Female, timely
+    hospice'', ''Female, no timely hospice'', ''Male, timely hospice'', and ''Male,
+    no timely hospice''? Hospice enrollment is timely if the data source records enrollment
+    in hospice at least 3 days before the date of death; enrollment fewer than 3 days
+    before death, or no recorded enrollment, is not timely. (Include the full colorectal
+    cancer cohort — colon primaries, rectal/rectosigmoid primaries, and unspecified
+    colorectal primaries.)'
+- id: crc_2.0_public-H93f9f64f
+  category: 3
+  text: 'In the colorectal cancer cohort, excluding patients whose cancer has no site
+    category recorded by the data source, fit a logistic regression with an intercept,
+    by maximum likelihood with Wald intervals, to predict the presence of a BRAF V600E
+    mutation (a BRAF mutation with protein change V600E) on the first sequenced specimen
+    of that cancer (the specimen with the earliest sequencing report; if several share
+    that date, any of them): the outcome is 1 if such a mutation is present and 0
+    otherwise. The model has exactly these terms, with no others, named as follows:
+    mucinous_or_signet, 1 if the recorded histology is mucinous adenocarcinoma, mucin-producing
+    adenocarcinoma, or signet ring cell carcinoma, otherwise 0 (including cancers
+    with no recorded histology); right_sided, 1 if the data source''s site category
+    for the cancer is right colon, otherwise 0; female, 1 if the patient is female
+    and 0 if male; and age_per_10y, exact age at diagnosis in years (days from date
+    of birth to diagnosis divided by 365.25) divided by 10, entered as a single continuous
+    linear term. Report the odds ratio, 95% CI, and p-value for each term. (Include
+    the full colorectal cancer cohort — colon primaries, rectal/rectosigmoid primaries,
+    and unspecified colorectal primaries.)'
+- id: crc_2.0_public-Hde3fac3e
+  category: 2
+  text: 'Among patients whose colorectal cancer was Stage III at diagnosis and arose
+    in the colon, by the data source''s site categories of left colon or right colon,
+    excluding patients whose tumor-deposit status is not recorded, what proportion
+    of patients falls in each combination of side and tumor deposits: ''Left colon,
+    deposits present'', ''Left colon, no deposits'', ''Right colon, deposits present'',
+    and ''Right colon, no deposits''? Tumor deposits are present if the pathology
+    records one or more tumor deposits, including deposits recorded without a count.'
+- id: crc_2.0_public-Hf83eea88
+  category: 6
+  text: 'Among patients whose colorectal cancer was Stage IV at diagnosis, fit a Cox
+    proportional-hazards model for overall survival from diagnosis, with risk-set
+    adjustment for delayed entry (left-truncating at the NGS testing date). Genomic
+    terms come only from the first sequenced specimen of that cancer (the specimen
+    with the earliest sequencing report; if several share that date, any of them),
+    read only if it was sequenced on a panel covering KRAS and BRAF. The model has
+    exactly these terms, with no others, named as follows: kras_mut, 1 if any non-synonymous
+    KRAS mutation is found, otherwise 0; braf_v600e, 1 if a BRAF mutation with protein
+    change V600E is found, otherwise 0; liver_only, 1 if at least one site of distant
+    metastasis at diagnosis is recorded for that cancer and every recorded site is
+    the liver, otherwise 0; and age_per_10y, exact age at diagnosis in years (days
+    from date of birth to diagnosis divided by 365.25) divided by 10, entered as a
+    single continuous linear term. Report the hazard ratio, 95% CI, and p-value for
+    each term. (Include the full colorectal cancer cohort — colon primaries, rectal/rectosigmoid
+    primaries, and unspecified colorectal primaries.)'

@@ -1,13 +1,30 @@
 cohort: bladder_1.2
-generated_at: '2026-11-26T16:43:50.460028Z'
+generated_at: '2026-12-02T15:44:58.187430Z'
 model: claude-opus-4-8@vertex
 schema_version: '2'
 questions:
 - id: bladder_1.2-Q0f9b4db9
-  category: 1
-  text: Among patients diagnosed at Stage IV, what was the median age at bladder cancer
-    diagnosis, in years? (Treat 'bladder cancer' here as cancer of any histology arising
-    from either the urinary bladder or the upper urinary tract / renal pelvis.)
+  category: 7
+  text: 'Among patients whose bladder cancer was Stage IV at diagnosis and whose first
+    regimen for that cancer contained cisplatin or carboplatin, excluding patients
+    whose first regimen was a clinical-trial regimen, fit a logistic regression with
+    an intercept for receiving cisplatin: the outcome is 1 if that regimen contained
+    cisplatin and 0 if it contained carboplatin but not cisplatin. The model has exactly
+    these terms, with no others, named as follows: age_per_10y, exact age at the start
+    of that regimen in years (days from date of birth to the regimen start date divided
+    by 365.25) divided by 10, entered as a single continuous linear term; female,
+    1 if the patient is female and 0 if male; prior_nephrectomy, 1 if any pathology
+    report for a surgical excision with any specimen from the kidney or renal pelvis
+    is dated before the regimen start date, otherwise 0; and ecog_1plus and ecog_missing,
+    from the ECOG performance status in the most recent medical oncology note that
+    records an ECOG score and whose visit falls between 30 days before the regimen
+    start date and the start date, inclusive (any such note, whichever cancer it addresses;
+    if several fall on that most recent date, use the highest score): ecog_1plus is
+    1 if that score is 1-4 and ecog_missing is 1 if there is no such note, each otherwise
+    0, so a score of 0 is the reference. Report the odds ratio, 95% CI, and p-value
+    for each term, fitted by maximum likelihood with Wald intervals. (Treat ''bladder
+    cancer'' here as cancer of any histology arising from either the urinary bladder
+    or the upper urinary tract / renal pelvis.)'
 - id: bladder_1.2-Q227dd2ba
   category: 5
   text: Among patients diagnosed with Stage IV bladder cancer, what is the median
@@ -17,30 +34,76 @@ questions:
     or the upper urinary tract / renal pelvis.)
 - id: bladder_1.2-Q45ea5e4b
   category: 2
-  text: How many bladder cancers had pure squamous cell carcinoma histology (mixed
-    tumors with a squamous component do not count)? (Treat 'bladder cancer' here as
-    cancer of any histology arising from either the urinary bladder or the upper urinary
-    tract / renal pelvis.)
+  text: 'Among patients whose bladder cancer arose in the urinary bladder and was
+    Stage I-III at diagnosis (including cancers recorded only as Stage I-III, not
+    otherwise specified), fit a Cox proportional-hazards model for overall survival
+    from diagnosis, with risk-set adjustment for delayed entry (left-truncating at
+    the earliest NGS report date for that cancer). Patients whose cigarette use at
+    diagnosis is unknown are excluded. The model has exactly these terms, with no
+    others, named as follows: muscle_invasive, 1 if any pathology report for a procedure
+    dated from 30 days before diagnosis up to and including 90 days after diagnosis
+    or the date of the earliest NGS report for that cancer, whichever is earlier,
+    indicates that the tumor invades the muscularis propria, otherwise 0; node_positive,
+    1 if any pathology report for a procedure dated from 30 days before diagnosis
+    up to and including the date of the earliest NGS report for that cancer has a
+    lymph-node specimen in which cancer was found (not indeterminate), otherwise 0;
+    age_per_10y, exact age at diagnosis in years (days from date of birth to diagnosis
+    divided by 365.25) divided by 10, entered as a single continuous linear term;
+    female, 1 if the patient is female and 0 if male; and smoking_current and smoking_former,
+    from cigarette use at diagnosis: smoking_current is 1 for a current user and smoking_former
+    is 1 for a former user however long ago they quit, each otherwise 0, so never
+    used is the reference. Report the hazard ratio, 95% CI, and p-value for each term.'
 - id: bladder_1.2-Q6f9dd68e
   category: 1
   text: What proportion of patients aged 70 or older in the bladder cancer cohort
     are female?
 - id: bladder_1.2-Qa0d4f13f
   category: 6
-  text: Among patients with bladder cancer whose first sequenced specimen was tested
-    on the MSK-IMPACT468 panel, what is the hazard ratio (95% CI) for overall survival
-    from diagnosis comparing patients whose first sequenced specimen had a TP53 mutation
-    versus patients whose first sequenced specimen did not, with risk-set adjustment
-    for delayed cohort entry (left-truncating at the NGS testing date)? (Treat 'bladder
-    cancer' here as cancer of any histology arising from either the urinary bladder
-    or the upper urinary tract / renal pelvis.)
+  text: 'Among patients with Stage IV bladder cancer at diagnosis, fit a Cox proportional-hazards
+    model for overall survival from diagnosis, with risk-set adjustment for delayed
+    entry (left-truncating at the NGS testing date). Genomic results come only from
+    the first sequenced specimen of that cancer (the specimen with the earliest sequencing
+    report; if several share that date, each of them), read only if it has copy-number
+    results and was sequenced on a panel covering TP53, RB1, FGFR3, and CDKN2A; patients
+    with no such first sequenced specimen are excluded. The model has exactly these
+    terms, with no others, named as follows: tp53_mut, 1 if any non-synonymous TP53
+    mutation, otherwise 0; rb1_alt, 1 if any non-synonymous RB1 mutation or an RB1
+    deep deletion (copy-number value -2), otherwise 0; fgfr3_mut, 1 if any non-synonymous
+    FGFR3 mutation, otherwise 0; cdkn2a_del, 1 if a CDKN2A deep deletion (copy-number
+    value -2), otherwise 0; visceral_mets, 1 if the sites of distant metastasis recorded
+    for that cancer include the lung, liver, or bone, otherwise 0; and age_per_10y,
+    exact age at diagnosis in years (days from date of birth to diagnosis divided
+    by 365.25) divided by 10, entered as a single continuous linear term. Report the
+    hazard ratio, 95% CI, and p-value for each term. (Treat ''bladder cancer'' here
+    as cancer of any histology arising from either the urinary bladder or the upper
+    urinary tract / renal pelvis.)'
 - id: bladder_1.2-Qeebfe861
-  category: 2
-  text: Among patients with bladder cancer who received a regimen containing cisplatin,
-    what proportion were diagnosed at Stage IV? Assume any clinical-trial regimen
-    did not contain cisplatin. (Treat 'bladder cancer' here as cancer of any histology
-    arising from either the urinary bladder or the upper urinary tract / renal pelvis.)
-    (Exclude patients whose stage at diagnosis is unknown.)
+  category: 7
+  text: 'Among patients with advanced bladder cancer (Stage IV at diagnosis, or Stage
+    I-III at diagnosis with a later distant metastasis, as the data source records
+    distant metastases and their dates; Stage I-III includes cancers recorded only
+    as Stage I-III, not otherwise specified) whose first-line regimen contained cisplatin
+    or carboplatin, excluding patients whose first-line regimen was a clinical-trial
+    regimen, fit a Cox proportional-hazards model for overall survival from the start
+    of the first-line regimen, with risk-set adjustment for delayed entry (left-truncating
+    at the NGS testing date). The first-line regimen is the first regimen for that
+    cancer that started on or after the date of advanced disease: the diagnosis date
+    for a Stage IV cancer, and the date of the first distant metastasis otherwise.
+    Patients with no regimen for that cancer starting on or after that date are not
+    included. Assume any clinical-trial regimen did not contain an immune checkpoint
+    inhibitor. The model has exactly these terms, with no others, named as follows:
+    cisplatin, 1 if the first-line regimen contained cisplatin and 0 if it contained
+    carboplatin but not cisplatin; recurrent, 1 if the cancer was Stage I-III at diagnosis
+    and 0 if it was Stage IV; later_ici, a time-varying indicator that is 0 until
+    the start date of the patient''s earliest later regimen for that cancer (any regimen
+    after the first-line regimen) containing atezolizumab, avelumab, durvalumab, nivolumab,
+    or pembrolizumab, and 1 from that date onward (0 throughout for patients with
+    no such regimen); and age_per_10y, exact age at the start of the first-line regimen
+    in years (days from date of birth to the regimen start date divided by 365.25)
+    divided by 10, entered as a single continuous linear term. Report the hazard ratio,
+    95% CI, and p-value for each term. (Treat ''bladder cancer'' here as cancer of
+    any histology arising from either the urinary bladder or the upper urinary tract
+    / renal pelvis.)'
 - id: bladder_1.2-Q0205dab1
   category: 6
   text: Among patients with bladder cancer whose first-line regimen for the cancer
@@ -50,12 +113,28 @@ questions:
     a univariable Cox model, with risk-set adjustment for delayed cohort entry (left-truncating
     at NGS testing date)?
 - id: bladder_1.2-Q03b87b00
-  category: 4
-  text: Among patients with Stage IV bladder cancer at diagnosis, what proportion
-    received any immune checkpoint inhibitor as part of any regimen? Assume any clinical-trial
-    regimen did not contain an immune checkpoint inhibitor. (Treat 'bladder cancer'
+  category: 6
+  text: 'Among patients whose bladder cancer was Stage IV at diagnosis, excluding
+    patients whose cigarette use at diagnosis is unknown and patients with no first
+    sequenced specimen of that cancer (the specimen with the earliest sequencing report;
+    if several share that date, each of them) on a panel covering FGFR3, fit a cause-specific
+    Cox proportional-hazards model for the time from diagnosis to the start of the
+    first regimen for that cancer containing atezolizumab, avelumab, durvalumab, nivolumab,
+    or pembrolizumab; follow-up without such a regimen is censored at death or at
+    the last known alive date. Assume any clinical-trial regimen did not contain these
+    drugs. Use risk-set adjustment for delayed entry (left-truncating at the NGS testing
+    date). The model has exactly these terms, with no others, named as follows: age_per_10y,
+    exact age at diagnosis in years (days from date of birth to diagnosis divided
+    by 365.25) divided by 10, entered as a single continuous linear term; female,
+    1 if the patient is female and 0 if male; upper_tract, 1 if the primary site is
+    in the renal pelvis or ureter, otherwise 0; ever_smoker, 1 for a current or former
+    cigarette user (however long ago they quit) and 0 for never used; fgfr3_mut, 1
+    if any non-synonymous FGFR3 mutation is found on that first sequenced specimen,
+    otherwise 0; and visceral_mets, 1 if the sites of distant metastasis at diagnosis
+    recorded for that cancer include the lung, liver, or bone, otherwise 0. Report
+    the hazard ratio, 95% CI, and p-value for each term. (Treat ''bladder cancer''
     here as cancer of any histology arising from either the urinary bladder or the
-    upper urinary tract / renal pelvis.)
+    upper urinary tract / renal pelvis.)'
 - id: bladder_1.2-Q06f1d1e4
   category: 5
   text: Among patients with Stage IV bladder cancer at diagnosis whose first-line
@@ -95,16 +174,29 @@ questions:
     entry (left-truncating at NGS testing date)? Assume any clinical-trial regimen
     did not contain any of these drugs.
 - id: bladder_1.2-Q1ce734c7
-  category: 7
-  text: Among patients with Stage IV bladder cancer at diagnosis, what is the hazard
-    ratio for overall survival from the start of the first-line regimen for the cancer,
-    comparing regimens containing cisplatin or carboplatin and no immune checkpoint
-    inhibitor versus single-agent immune checkpoint inhibitor regimens (atezolizumab,
-    pembrolizumab, nivolumab, durvalumab, or avelumab as monotherapy), with risk-set
-    adjustment for delayed cohort entry (left-truncating at NGS testing date), excluding
-    patients whose first-line regimen was a clinical-trial regimen? (Treat 'bladder
-    cancer' here as cancer of any histology arising from either the urinary bladder
-    or the upper urinary tract / renal pelvis.)
+  category: 5
+  text: 'Among patients with advanced bladder cancer (Stage IV at diagnosis, or Stage
+    I-III at diagnosis with a later distant metastasis, as the data source records
+    distant metastases and their dates; Stage I-III includes cancers recorded only
+    as Stage I-III, not otherwise specified) whose first-line regimen contained cisplatin
+    or carboplatin and no immune checkpoint inhibitor, excluding patients whose first-line
+    regimen was a clinical-trial regimen, what is the distribution of each patient''s
+    best radiologist-assessed change in cancer status during that regimen? The first-line
+    regimen is the first regimen for that cancer that started on or after the date
+    of advanced disease: the diagnosis date for a Stage IV cancer, and the date of
+    the first distant metastasis otherwise. Patients with no regimen for that cancer
+    starting on or after that date are not included. Use the imaging reports for scans
+    dated after the first-line regimen''s start date, during that regimen. Only reports
+    whose radiologist assessment of the change in cancer status is improving/responding,
+    stable/no change, mixed, or progressing/worsening/enlarging count; reports with
+    no such assessment are ignored. Group the assessments as Improving (improving/responding),
+    Stable or mixed (stable/no change or mixed), and Progressing (progressing/worsening/enlarging),
+    and take each patient''s best group in that order, with Improving best. Report
+    the proportion of patients in each of these categories: ''Improving'', ''Stable
+    or mixed'', ''Progressing'', and ''No qualifying report'' (no report qualifies),
+    with all patients in the population as the denominator. (Treat ''bladder cancer''
+    here as cancer of any histology arising from either the urinary bladder or the
+    upper urinary tract / renal pelvis.)'
 - id: bladder_1.2-Q29edb9b4
   category: 6
   text: Among patients with advanced bladder cancer (Stage IV at diagnosis, or Stage
@@ -142,11 +234,23 @@ questions:
     'bladder cancer' here as cancer of any histology arising from either the urinary
     bladder or the upper urinary tract / renal pelvis.)
 - id: bladder_1.2-Q4940c838
-  category: 4
-  text: How many unique patients in the bladder cancer cohort received atezolizumab
-    as a single-agent regimen at any point? Assume any clinical-trial regimen did
-    not contain atezolizumab. (Treat 'bladder cancer' here as cancer of any histology
-    arising from either the urinary bladder or the upper urinary tract / renal pelvis.)
+  category: 5
+  text: Among patients whose first single-agent regimen for their bladder cancer of
+    atezolizumab, avelumab, durvalumab, nivolumab, or pembrolizumab (that drug alone,
+    not on a clinical trial) came after an earlier regimen for that cancer whose recorded
+    drugs include cisplatin or carboplatin (trial or not), and whose first sequencing
+    report for that cancer is dated on or before the start date of that checkpoint-inhibitor
+    regimen, what is the distribution of their status 182 days after starting that
+    checkpoint-inhibitor regimen (the start date is day 0)? Include only patients
+    who died within 182 days of starting that regimen or were followed for at least
+    182 days after starting it (follow-up runs to the date of death, or to the last
+    known alive date for patients not known to have died). Classify each patient,
+    in this order of precedence, as 'Died' if they died on or before day 182; otherwise
+    'Progressed' if any imaging report for a scan dated from day 1 to day 182 has
+    a radiologist assessment that the cancer is progressing, worsening, or enlarging;
+    otherwise 'Alive without progression'. Report the proportion of patients in each
+    category. (Treat 'bladder cancer' here as cancer of any histology arising from
+    either the urinary bladder or the upper urinary tract / renal pelvis.)
 - id: bladder_1.2-Q5543a926
   category: 4
   text: What is the median number of distinct cancer-directed regimens received per
@@ -163,10 +267,23 @@ questions:
     cancer' here as cancer of any histology arising from either the urinary bladder
     or the upper urinary tract / renal pelvis.)
 - id: bladder_1.2-Q79a8ab4a
-  category: 4
-  text: Among patients in the bladder cancer cohort diagnosed at Stage II or III,
-    what proportion ever received cisplatin as part of any cancer-directed regimen?
-    Assume any clinical-trial regimen did not contain cisplatin.
+  category: 7
+  text: 'Among patients whose bladder cancer arose in the urinary bladder and was
+    Stage II or III at diagnosis, fit a Cox proportional-hazards model for metastasis-free
+    survival in a landmark analysis at 182 days after diagnosis. Metastasis-free survival
+    is the time from the landmark to the first distant metastasis, as the data source
+    records distant metastases and their dates, or death, whichever comes first, censored
+    at the last known alive date. Only patients known to be alive after day 182 are
+    included, and patients with a distant metastasis recorded by the data source on
+    or before day 182 are excluded. Assume any clinical-trial regimen did not contain
+    cisplatin. Use risk-set adjustment for delayed entry (left-truncating at the NGS
+    testing date). The model has exactly these terms, with no others, named as follows:
+    cisplatin_by_landmark, 1 if the patient started a regimen for that cancer containing
+    cisplatin on or before day 182, otherwise 0; and cystectomy_by_landmark, 1 if
+    any pathology report for a surgical excision dated from the diagnosis date through
+    day 182 includes both a specimen from the urinary bladder and a specimen from
+    the lymph nodes, otherwise 0. Report the hazard ratio, 95% CI, and p-value for
+    each term.'
 - id: bladder_1.2-Q8688f291
   category: 7
   text: Among patients with Stage IV bladder cancer whose first-line regimen contained
@@ -198,9 +315,18 @@ questions:
     from either the urinary bladder or the upper urinary tract / renal pelvis.)
 - id: bladder_1.2-Q9da20c67
   category: 3
-  text: Among patients with bladder cancer, what fraction harbor a CDKN2A homozygous
-    deletion? (Treat 'bladder cancer' here as cancer of any histology arising from
-    either the urinary bladder or the upper urinary tract / renal pelvis.)
+  text: 'In the bladder cancer cohort, use only the specimens of each patient''s bladder
+    cancer that have copy-number results and were sequenced on a panel covering FGFR3,
+    ERBB2, TP53, MDM2, and CDKN2A; exclude patients with no such specimen, and count
+    an alteration if any of those specimens carries it. Classify each patient into
+    the first of these groups that applies: ''FGFR3'', any non-synonymous FGFR3 mutation
+    or an FGFR3 fusion (a structural variant with FGFR3 as one partner); ''ERBB2'',
+    any non-synonymous ERBB2 mutation or an ERBB2 amplification (copy-number value
+    2); ''TP53/MDM2'', any non-synonymous TP53 mutation or an MDM2 amplification (copy-number
+    value 2); ''CDKN2A'', a CDKN2A deep deletion (copy-number value -2); and ''None'',
+    none of these. What proportion of patients falls in each group? (Treat ''bladder
+    cancer'' here as cancer of any histology arising from either the urinary bladder
+    or the upper urinary tract / renal pelvis.)'
 - id: bladder_1.2-Q9e3ce6d2
   category: 4
   text: Among patients with bladder cancer, what is the cumulative incidence of starting
@@ -214,19 +340,29 @@ questions:
   text: Among all sequenced samples in the bladder cancer cohort, how many distinct
     samples have either a fusion involving FGFR3 or an activating FGFR3 mutation?
 - id: bladder_1.2-Qa1524899
-  category: 8
-  text: Among patients with Stage IV bladder cancer at diagnosis whose first regimen
-    for the cancer contained cisplatin or carboplatin and no immune checkpoint inhibitor,
-    does an ERCC2 mutation (any non-synonymous ERCC2 mutation on the first sequenced
-    specimen, restricted to patients whose first sequenced specimen was on a panel
-    covering ERCC2) modify the effect of cisplatin-containing regimens (with or without
-    carboplatin) versus carboplatin-containing regimens without cisplatin on overall
-    survival from regimen start, as assessed by the interaction-term p-value in a
-    Cox proportional hazards model with both main effects, with risk-set adjustment
-    for delayed cohort entry (left-truncating at NGS testing date), excluding patients
-    whose first regimen was a clinical-trial regimen? (Treat 'bladder cancer' here
-    as cancer of any histology arising from either the urinary bladder or the upper
-    urinary tract / renal pelvis.)
+  category: 6
+  text: 'Among patients with advanced bladder cancer (Stage IV at diagnosis, or Stage
+    I-III at diagnosis with a later distant metastasis, as the data source records
+    distant metastases and their dates; Stage I-III includes cancers recorded only
+    as Stage I-III, not otherwise specified) whose first-line regimen contained cisplatin
+    or carboplatin and no immune checkpoint inhibitor, excluding patients whose first-line
+    regimen was a clinical-trial regimen, what is the hazard ratio (95% CI, p-value)
+    for overall survival from the start of the first-line regimen comparing patients
+    with versus without a DNA-damage-repair gene mutation, in a Cox proportional-hazards
+    model stratified by institution (a separate baseline hazard for each institution,
+    with the mutation indicator as the only covariate), with risk-set adjustment for
+    delayed entry (left-truncating at the NGS testing date)? The first-line regimen
+    is the first regimen for that cancer that started on or after the date of advanced
+    disease: the diagnosis date for a Stage IV cancer, and the date of the first distant
+    metastasis otherwise. Patients with no regimen for that cancer starting on or
+    after that date are not included. A patient has a DNA-damage-repair gene mutation
+    if any non-synonymous mutation in ATM, BRCA1, BRCA2, CHEK2, ERCC2, FANCC, or PALB2
+    is found on the first sequenced specimen of that cancer (the specimen with the
+    earliest sequencing report; if several share that date, each of them), read only
+    if it was sequenced on a panel covering all seven genes; patients with no such
+    first sequenced specimen are excluded. (Treat ''bladder cancer'' here as cancer
+    of any histology arising from either the urinary bladder or the upper urinary
+    tract / renal pelvis.)'
 - id: bladder_1.2-Qb3f6a73a
   category: 5
   text: Among patients with urothelial carcinoma of the bladder or upper urinary tract,
@@ -261,10 +397,18 @@ questions:
     a panel covering PIK3CA, what proportion had a tumor with any non-silent PIK3CA
     mutation, with 95% CI?
 - id: bladder_1.2-Qde17cbb3
-  category: 1
-  text: What is the most common race/ethnicity category among patients in the bladder
-    cancer cohort? (Use the data source's combined race/ethnicity categories.) Patients
-    with unknown race/ethnicity are excluded.
+  category: 4
+  text: Among patients in the bladder cancer cohort who died, what proportion (with
+    95% Wilson CI) received chemotherapy (from a regimen not given on a clinical trial)
+    or radiation therapy for their bladder cancer in the last 30 days of life? A patient
+    counts if any chemotherapy drug in any such regimen recorded for that cancer has
+    a last date on or after the 30th day before the date of death, where a drug's
+    last date is its end date if the data source records the regimen as discontinued,
+    and otherwise its last known administration date, or if any radiation therapy
+    course recorded for that cancer ended on or after the 30th day before the date
+    of death (a course with no recorded duration counts as ending on its start date).
+    (Treat 'bladder cancer' here as cancer of any histology arising from either the
+    urinary bladder or the upper urinary tract / renal pelvis.)
 - id: bladder_1.2-Qef4973b7
   category: 2
   text: Among patients in the bladder cancer cohort, what is the difference in the
@@ -273,6 +417,20 @@ questions:
     not Stage III–IV.
 - id: bladder_1.2-Qf0cdbd7f
   category: 3
-  text: What is the prevalence of TP53 mutations among patients with bladder cancer?
-    (Treat 'bladder cancer' here as cancer of any histology arising from either the
-    urinary bladder or the upper urinary tract / renal pelvis.)
+  text: 'In the bladder cancer cohort, using each patient''s first sequenced specimen
+    of their bladder cancer (the specimen with the earliest sequencing report; if
+    several share that date, each of them), read only if it has copy-number results
+    and was sequenced on a panel covering TP53, MDM2, CDKN2A, and FGFR3, and excluding
+    patients with no such first sequenced specimen, is CDKN2A deep deletion associated
+    with TP53-pathway alterations once FGFR3 alterations are accounted for? A patient
+    has a TP53-pathway alteration if that specimen carries any non-synonymous TP53
+    mutation or an MDM2 amplification (copy-number value 2), an FGFR3 alteration if
+    it carries any non-synonymous FGFR3 mutation or an FGFR3 fusion (a structural
+    variant with FGFR3 as one partner), and a CDKN2A deep deletion if it carries copy-number
+    value -2. Fit a logistic regression with an intercept for CDKN2A deep deletion
+    (1 if present, otherwise 0), by maximum likelihood with Wald intervals. The model
+    has exactly these terms, with no others, named as follows: tp53_pathway, 1 if
+    the patient has a TP53-pathway alteration, otherwise 0; and fgfr3_alt, 1 if the
+    patient has an FGFR3 alteration, otherwise 0. Report the odds ratio, 95% CI, and
+    p-value for each term. (Treat ''bladder cancer'' here as cancer of any histology
+    arising from either the urinary bladder or the upper urinary tract / renal pelvis.)'

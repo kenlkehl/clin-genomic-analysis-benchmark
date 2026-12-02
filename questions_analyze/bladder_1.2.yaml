@@ -1,5 +1,5 @@
 cohort: bladder_1.2
-generated_at: '2026-11-30T16:49:58.806307Z'
+generated_at: '2026-12-02T15:44:58.786153Z'
 model: harder analyze pass (drafted by claude-opus-5-5, approved by the PI one at
   a time)
 schema_version: '2'
@@ -49,31 +49,6 @@ questions:
     for each term, fitted by maximum likelihood with Wald intervals. (Treat ''bladder
     cancer'' here as cancer of any histology arising from either the urinary bladder
     or the upper urinary tract / renal pelvis.)'
-- id: bladder_1.2-H1ce734c7
-  category: 5
-  text: 'Among patients with advanced bladder cancer (Stage IV at diagnosis, or Stage
-    I-III at diagnosis with a later distant metastasis, as the data source records
-    distant metastases and their dates; Stage I-III includes cancers recorded only
-    as Stage I-III, not otherwise specified) whose first-line regimen contained cisplatin
-    or carboplatin and no immune checkpoint inhibitor, excluding patients whose first-line
-    regimen was a clinical-trial regimen, what is the distribution of each patient''s
-    best radiologist-assessed change in cancer status during the first six months
-    of that regimen? The first-line regimen is the first regimen for that cancer that
-    started on or after the date of advanced disease: the diagnosis date for a Stage
-    IV cancer, and the date of the first distant metastasis otherwise. Patients with
-    no regimen for that cancer starting on or after that date are not included. Use
-    the imaging reports for scans dated from 1 to 182 days after the first-line regimen''s
-    start date and before the start date of the next regimen for that cancer, if there
-    is one. Only reports whose radiologist assessment of the change in cancer status
-    is improving/responding, stable/no change, mixed, or progressing/worsening/enlarging
-    count; reports with no such assessment are ignored. Group the assessments as Improving
-    (improving/responding), Stable or mixed (stable/no change or mixed), and Progressing
-    (progressing/worsening/enlarging), and take each patient''s best group in that
-    order, with Improving best. Report the proportion of patients in each of these
-    categories: ''Improving'', ''Stable or mixed'', ''Progressing'', and ''No qualifying
-    report'' (no report qualifies), with all patients in the population as the denominator.
-    (Treat ''bladder cancer'' here as cancer of any histology arising from either
-    the urinary bladder or the upper urinary tract / renal pelvis.)'
 - id: bladder_1.2-H45ea5e4b
   category: 2
   text: 'Among patients whose bladder cancer arose in the urinary bladder and was
@@ -83,33 +58,36 @@ questions:
     the earliest NGS report date for that cancer). Patients whose cigarette use at
     diagnosis is unknown are excluded. The model has exactly these terms, with no
     others, named as follows: muscle_invasive, 1 if any pathology report for a procedure
-    dated from 30 days before to 90 days after diagnosis indicates that the tumor
-    invades the muscularis propria, otherwise 0; node_positive, 1 if any pathology
-    report for a procedure dated from 30 days before diagnosis up to and including
-    the date of the earliest NGS report for that cancer has a lymph-node specimen
-    in which cancer was found (not indeterminate), otherwise 0; age_per_10y, exact
-    age at diagnosis in years (days from date of birth to diagnosis divided by 365.25)
-    divided by 10, entered as a single continuous linear term; female, 1 if the patient
-    is female and 0 if male; and smoking_current and smoking_former, from cigarette
-    use at diagnosis: smoking_current is 1 for a current user and smoking_former is
-    1 for a former user however long ago they quit, each otherwise 0, so never used
-    is the reference. Report the hazard ratio, 95% CI, and p-value for each term.'
+    dated from 30 days before diagnosis up to and including 90 days after diagnosis
+    or the date of the earliest NGS report for that cancer, whichever is earlier,
+    indicates that the tumor invades the muscularis propria, otherwise 0; node_positive,
+    1 if any pathology report for a procedure dated from 30 days before diagnosis
+    up to and including the date of the earliest NGS report for that cancer has a
+    lymph-node specimen in which cancer was found (not indeterminate), otherwise 0;
+    age_per_10y, exact age at diagnosis in years (days from date of birth to diagnosis
+    divided by 365.25) divided by 10, entered as a single continuous linear term;
+    female, 1 if the patient is female and 0 if male; and smoking_current and smoking_former,
+    from cigarette use at diagnosis: smoking_current is 1 for a current user and smoking_former
+    is 1 for a former user however long ago they quit, each otherwise 0, so never
+    used is the reference. Report the hazard ratio, 95% CI, and p-value for each term.'
 - id: bladder_1.2-H4940c838
   category: 5
-  text: 'Among patients whose first single-agent regimen for their bladder cancer
-    of atezolizumab, avelumab, durvalumab, nivolumab, or pembrolizumab (that drug
-    alone, not on a clinical trial) came after an earlier regimen for that cancer
-    whose recorded drugs include cisplatin or carboplatin (trial or not), what is
-    the distribution of their status 182 days after starting that checkpoint-inhibitor
-    regimen (the start date is day 0)? Include only patients with follow-up through
-    day 182: those who died on or before day 182 or are known to be alive after day
-    182. Classify each patient, in this order of precedence, as ''Died'' if they died
-    on or before day 182; otherwise ''Progressed'' if any imaging report for a scan
-    dated from day 1 to day 182 has a radiologist assessment that the cancer is progressing,
-    worsening, or enlarging; otherwise ''Alive without progression''. Report the proportion
-    of patients in each category. (Treat ''bladder cancer'' here as cancer of any
-    histology arising from either the urinary bladder or the upper urinary tract /
-    renal pelvis.)'
+  text: Among patients whose first single-agent regimen for their bladder cancer of
+    atezolizumab, avelumab, durvalumab, nivolumab, or pembrolizumab (that drug alone,
+    not on a clinical trial) came after an earlier regimen for that cancer whose recorded
+    drugs include cisplatin or carboplatin (trial or not), and whose first sequencing
+    report for that cancer is dated on or before the start date of that checkpoint-inhibitor
+    regimen, what is the distribution of their status 182 days after starting that
+    checkpoint-inhibitor regimen (the start date is day 0)? Include only patients
+    who died within 182 days of starting that regimen or were followed for at least
+    182 days after starting it (follow-up runs to the date of death, or to the last
+    known alive date for patients not known to have died). Classify each patient,
+    in this order of precedence, as 'Died' if they died on or before day 182; otherwise
+    'Progressed' if any imaging report for a scan dated from day 1 to day 182 has
+    a radiologist assessment that the cancer is progressing, worsening, or enlarging;
+    otherwise 'Alive without progression'. Report the proportion of patients in each
+    category. (Treat 'bladder cancer' here as cancer of any histology arising from
+    either the urinary bladder or the upper urinary tract / renal pelvis.)
 - id: bladder_1.2-H79a8ab4a
   category: 7
   text: 'Among patients whose bladder cancer arose in the urinary bladder and was
@@ -142,26 +120,6 @@ questions:
     none of these. What proportion of patients falls in each group? (Treat ''bladder
     cancer'' here as cancer of any histology arising from either the urinary bladder
     or the upper urinary tract / renal pelvis.)'
-- id: bladder_1.2-Ha0d4f13f
-  category: 6
-  text: 'Among patients with Stage IV bladder cancer at diagnosis, fit a Cox proportional-hazards
-    model for overall survival from diagnosis, with risk-set adjustment for delayed
-    entry (left-truncating at the NGS testing date). Genomic results come only from
-    the first sequenced specimen of that cancer (the specimen with the earliest sequencing
-    report; if several share that date, each of them), read only if it has copy-number
-    results and was sequenced on a panel covering TP53, RB1, FGFR3, and CDKN2A; patients
-    with no such first sequenced specimen are excluded. The model has exactly these
-    terms, with no others, named as follows: tp53_mut, 1 if any non-synonymous TP53
-    mutation, otherwise 0; rb1_alt, 1 if any non-synonymous RB1 mutation or an RB1
-    deep deletion (copy-number value -2), otherwise 0; fgfr3_mut, 1 if any non-synonymous
-    FGFR3 mutation, otherwise 0; cdkn2a_del, 1 if a CDKN2A deep deletion (copy-number
-    value -2), otherwise 0; visceral_mets, 1 if the sites of distant metastasis at
-    diagnosis recorded for that cancer include the lung, liver, or bone, otherwise
-    0; and age_per_10y, exact age at diagnosis in years (days from date of birth to
-    diagnosis divided by 365.25) divided by 10, entered as a single continuous linear
-    term. Report the hazard ratio, 95% CI, and p-value for each term. (Treat ''bladder
-    cancer'' here as cancer of any histology arising from either the urinary bladder
-    or the upper urinary tract / renal pelvis.)'
 - id: bladder_1.2-Ha1524899
   category: 6
   text: 'Among patients with advanced bladder cancer (Stage IV at diagnosis, or Stage
@@ -186,19 +144,6 @@ questions:
     first sequenced specimen are excluded. (Treat ''bladder cancer'' here as cancer
     of any histology arising from either the urinary bladder or the upper urinary
     tract / renal pelvis.)'
-- id: bladder_1.2-Hde17cbb3
-  category: 4
-  text: Among patients in the bladder cancer cohort who died, what proportion (with
-    95% Wilson CI) received a cancer-directed drug (from a regimen not given on a
-    clinical trial) or radiation therapy for their bladder cancer in the last 30 days
-    of life? A patient counts if any drug in any such regimen recorded for that cancer
-    has a last date on or after the 30th day before the date of death, where a drug's
-    last date is its end date if the data source records the regimen as discontinued,
-    and otherwise its last known administration date, or if any radiation therapy
-    course recorded for that cancer ended on or after the 30th day before the date
-    of death (a course with no recorded duration counts as ending on its start date).
-    (Treat 'bladder cancer' here as cancer of any histology arising from either the
-    urinary bladder or the upper urinary tract / renal pelvis.)
 - id: bladder_1.2-Heebfe861
   category: 7
   text: 'Among patients with advanced bladder cancer (Stage IV at diagnosis, or Stage
