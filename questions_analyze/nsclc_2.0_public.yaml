@@ -1,0 +1,119 @@
+cohort: nsclc_2.0_public
+generated_at: '2026-12-03T17:30:09.701323Z'
+model: harder analyze pass (drafted by claude-opus-5-5, approved by the PI one at
+  a time)
+schema_version: '2'
+questions:
+- id: nsclc_2.0_public-H0cef3bbc
+  category: 4
+  text: Among patients whose NSCLC was Stage IV at diagnosis and whose first regimen
+    for that cancer starting on or after the diagnosis date consisted of carboplatin
+    and pemetrexed, with or without bevacizumab, excluding patients whose first regimen
+    was a clinical-trial regimen, what proportion, with 95% Wilson CI, received maintenance
+    pemetrexed? A patient received maintenance pemetrexed if, within that regimen,
+    pemetrexed's last date was more than 21 days after carboplatin's last date, or
+    if the next regimen for that cancer started within 42 days after carboplatin's
+    last date and contained pemetrexed, with or without bevacizumab, and no other
+    drugs. A drug's last date is its end date if the data source records it as discontinued,
+    and otherwise its last known administration date. (Include all NSCLC histologic
+    subtypes.)
+- id: nsclc_2.0_public-H1f9df13e
+  category: 6
+  text: 'Among patients whose NSCLC was Stage IV at diagnosis and classified as adenocarcinoma
+    in the data source''s curated histology categories, fit a Cox proportional-hazards
+    model for overall survival from diagnosis, with risk-set adjustment for delayed
+    entry (left-truncating at the NGS testing date). Genomic terms come only from
+    the first sequenced specimen of that cancer (the specimen with the earliest sequencing
+    report; if several share that date, any of them), read only if it was sequenced
+    on a panel covering TP53, STK11, and KEAP1; patients with no such first sequenced
+    specimen are excluded. The model has exactly these terms, with no others, named
+    as follows: tp53_mut, stk11_mut, and keap1_mut, each 1 if any non-synonymous mutation
+    in that gene is found, otherwise 0; and age_per_10y, exact age at diagnosis in
+    years (days from date of birth to diagnosis divided by 365.25) divided by 10,
+    entered as a single continuous linear term. Report the hazard ratio, 95% CI, and
+    p-value for each term.'
+- id: nsclc_2.0_public-H5ab28810
+  category: 3
+  text: 'Among patients whose NSCLC was classified as adenocarcinoma in the data source''s
+    curated histology categories and who were recorded at diagnosis as current or
+    former cigarette users in the data source''s cigarette-use categories, using the
+    first sequenced specimen of that cancer (the specimen with the earliest sequencing
+    report; if several share that date, any of them), read only if it was sequenced
+    on a panel covering KRAS, EGFR, ALK, ROS1, and RET, and excluding patients with
+    no such specimen, what proportion of patients falls in each driver group? Assign
+    each patient the first group that applies: ''KRAS G12C''; ''Other KRAS mutation''
+    (any other non-synonymous KRAS mutation); ''EGFR mutation'' (any non-synonymous
+    EGFR mutation); ''ALK, ROS1, or RET fusion'' (a structural variant with one of
+    these genes as a partner); and ''None of these''.'
+- id: nsclc_2.0_public-H643ab252
+  category: 3
+  text: In the NSCLC cohort, using each patient's first sequenced specimen of their
+    NSCLC (the specimen with the earliest sequencing report; if several share that
+    date, any of them), read only if it has copy-number results from a sequencing
+    panel whose copy-number calls report low-level changes (values 1 and -1) as well
+    as amplifications and deep deletions, and excluding patients with no such specimen,
+    what proportion of patients, with 95% Wilson CI, have a MET copy-number gain,
+    meaning a low-level gain or an amplification (copy-number value 1 or 2)? (Include
+    all NSCLC histologic subtypes in the cohort.)
+- id: nsclc_2.0_public-H7a93af46
+  category: 3
+  text: 'In the NSCLC cohort, among patients whose cigarette use at diagnosis is known
+    in the data source''s cigarette-use categories and whose curated histology is
+    recorded in the data source''s categories, fit a logistic regression with an intercept,
+    by maximum likelihood with Wald intervals, to predict the presence of a high tumor
+    mutational burden on the first sequenced specimen of that cancer (the specimen
+    with the earliest sequencing report; if several share that date, use the highest
+    burden among them): the outcome is 1 if the tumor mutational burden reported by
+    the data source is at least 10 mutations per megabase, and 0 otherwise. Exclude
+    patients with no reported tumor mutational burden for that specimen. The model
+    has exactly these terms, with no others, named as follows: smoking_current and
+    smoking_former, from cigarette use at diagnosis in those categories (smoking_current
+    is 1 for a current user and smoking_former is 1 for a former user however long
+    ago they quit, each otherwise 0, so never used is the reference); squamous, 1
+    if the curated histology is squamous cell carcinoma, otherwise 0; and age_per_10y,
+    exact age at diagnosis in years (days from date of birth to diagnosis divided
+    by 365.25) divided by 10, entered as a single continuous linear term. Report the
+    odds ratio, 95% CI, and p-value for each term. (Include all NSCLC histologic subtypes
+    in the cohort.)'
+- id: nsclc_2.0_public-H9027ef59
+  category: 1
+  text: 'Among patients whose NSCLC was Stage IV at diagnosis and whose cigarette
+    use at diagnosis is known in the data source''s categories, and who have a usable
+    PD-L1 tumor proportion score on any pathology report, what proportion falls in
+    each combination of smoking and score: ''Ever-smoker, TPS >=50%'', ''Ever-smoker,
+    TPS <50%'', ''Never-smoker, TPS >=50%'', and ''Never-smoker, TPS <50%''? An ever-smoker
+    is a current or former cigarette user. Use the earliest pathology report (by procedure
+    date) that has a usable score. A usable score is a percentage of tumor cells staining
+    for PD-L1, or a tumor-cell percentage range lying entirely at or above 50% or
+    entirely below 50%; if that report has several usable results, any result of 50%
+    or more counts as 50% or more. Percentages of immune cells, combined positive
+    scores, and summary assessments alone are not tumor proportion scores. (Include
+    all NSCLC histologic subtypes.)'
+- id: nsclc_2.0_public-Hbbc2279f
+  category: 2
+  text: Among patients whose NSCLC was Stage I or II at diagnosis and whose pathology
+    assessed pleural invasion, what proportion, with 95% Wilson CI, had pleural invasion?
+    Count invasion at any level (PL1, PL2, or PL3), including invasion of the pleura
+    recorded without a level. Exclude cancers whose pleura was not examined histologically
+    and cancers whose pleural status is unknown or not documented. (Include all NSCLC
+    histologic subtypes.)
+- id: nsclc_2.0_public-Hc11bd653
+  category: 4
+  text: Among patients whose NSCLC was Stage IV at diagnosis and who started a regimen
+    for that cancer on or after the diagnosis date, what proportion, with 95% Wilson
+    CI, had a brain metastasis on or before the start of the first such regimen, as
+    the data source records distant metastases by site and their dates? Count the
+    first regimen whether or not it was given on a clinical trial. (Include all NSCLC
+    histologic subtypes in the cohort.)
+- id: nsclc_2.0_public-Hd253aedd
+  category: 3
+  text: 'Among patients whose NSCLC was classified as adenocarcinoma in the data source''s
+    curated histology categories, using the first sequenced specimen of that cancer
+    (the specimen with the earliest sequencing report; if several share that date,
+    any of them), read only if it was sequenced on a panel covering EGFR, and excluding
+    patients with no such specimen, what proportion of patients falls in each EGFR
+    class? Assign each patient the first class that applies: ''Exon 19 deletion''
+    (an in-frame deletion within EGFR exon 19, with or without an accompanying insertion);
+    ''L858R''; ''Exon 20 insertion'' (an in-frame insertion within EGFR exon 20, including
+    duplications); ''Other EGFR mutation'' (any other non-synonymous EGFR mutation);
+    and ''No EGFR mutation''.'

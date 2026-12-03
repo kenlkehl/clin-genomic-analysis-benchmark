@@ -1,5 +1,5 @@
 cohort: bladder_1.2
-generated_at: '2026-12-02T15:44:58.187430Z'
+generated_at: '2026-12-03T17:30:09.070990Z'
 model: claude-opus-4-8@vertex
 schema_version: '2'
 questions:
@@ -39,18 +39,19 @@ questions:
     otherwise specified), fit a Cox proportional-hazards model for overall survival
     from diagnosis, with risk-set adjustment for delayed entry (left-truncating at
     the earliest NGS report date for that cancer). Patients whose cigarette use at
-    diagnosis is unknown are excluded. The model has exactly these terms, with no
-    others, named as follows: muscle_invasive, 1 if any pathology report for a procedure
-    dated from 30 days before diagnosis up to and including 90 days after diagnosis
-    or the date of the earliest NGS report for that cancer, whichever is earlier,
-    indicates that the tumor invades the muscularis propria, otherwise 0; node_positive,
+    diagnosis, in the data source''s cigarette-use categories, is unknown are excluded.
+    The model has exactly these terms, with no others, named as follows: muscle_invasive,
     1 if any pathology report for a procedure dated from 30 days before diagnosis
-    up to and including the date of the earliest NGS report for that cancer has a
-    lymph-node specimen in which cancer was found (not indeterminate), otherwise 0;
-    age_per_10y, exact age at diagnosis in years (days from date of birth to diagnosis
-    divided by 365.25) divided by 10, entered as a single continuous linear term;
-    female, 1 if the patient is female and 0 if male; and smoking_current and smoking_former,
-    from cigarette use at diagnosis: smoking_current is 1 for a current user and smoking_former
+    up to and including 90 days after diagnosis or the date of the earliest NGS report
+    for that cancer, whichever is earlier, indicates that the tumor invades the muscularis
+    propria, otherwise 0; node_positive, 1 if any pathology report for a procedure
+    dated from 30 days before diagnosis up to and including the date of the earliest
+    NGS report for that cancer has a lymph-node specimen in which cancer was found
+    (not indeterminate), otherwise 0; age_per_10y, exact age at diagnosis in years
+    (days from date of birth to diagnosis divided by 365.25) divided by 10, entered
+    as a single continuous linear term; female, 1 if the patient is female and 0 if
+    male; and smoking_current and smoking_former, from cigarette use at diagnosis
+    in those categories: smoking_current is 1 for a current user and smoking_former
     is 1 for a former user however long ago they quit, each otherwise 0, so never
     used is the reference. Report the hazard ratio, 95% CI, and p-value for each term.'
 - id: bladder_1.2-Q6f9dd68e
@@ -115,26 +116,26 @@ questions:
 - id: bladder_1.2-Q03b87b00
   category: 6
   text: 'Among patients whose bladder cancer was Stage IV at diagnosis, excluding
-    patients whose cigarette use at diagnosis is unknown and patients with no first
-    sequenced specimen of that cancer (the specimen with the earliest sequencing report;
-    if several share that date, each of them) on a panel covering FGFR3, fit a cause-specific
-    Cox proportional-hazards model for the time from diagnosis to the start of the
-    first regimen for that cancer containing atezolizumab, avelumab, durvalumab, nivolumab,
-    or pembrolizumab; follow-up without such a regimen is censored at death or at
-    the last known alive date. Assume any clinical-trial regimen did not contain these
-    drugs. Use risk-set adjustment for delayed entry (left-truncating at the NGS testing
-    date). The model has exactly these terms, with no others, named as follows: age_per_10y,
-    exact age at diagnosis in years (days from date of birth to diagnosis divided
-    by 365.25) divided by 10, entered as a single continuous linear term; female,
-    1 if the patient is female and 0 if male; upper_tract, 1 if the primary site is
-    in the renal pelvis or ureter, otherwise 0; ever_smoker, 1 for a current or former
-    cigarette user (however long ago they quit) and 0 for never used; fgfr3_mut, 1
-    if any non-synonymous FGFR3 mutation is found on that first sequenced specimen,
-    otherwise 0; and visceral_mets, 1 if the sites of distant metastasis at diagnosis
-    recorded for that cancer include the lung, liver, or bone, otherwise 0. Report
-    the hazard ratio, 95% CI, and p-value for each term. (Treat ''bladder cancer''
-    here as cancer of any histology arising from either the urinary bladder or the
-    upper urinary tract / renal pelvis.)'
+    patients whose cigarette use at diagnosis, in the data source''s cigarette-use
+    categories, is unknown and patients with no first sequenced specimen of that cancer
+    (the specimen with the earliest sequencing report; if several share that date,
+    each of them) on a panel covering FGFR3, fit a cause-specific Cox proportional-hazards
+    model for the time from diagnosis to the start of the first regimen for that cancer
+    containing atezolizumab, avelumab, durvalumab, nivolumab, or pembrolizumab; follow-up
+    without such a regimen is censored at death or at the last known alive date. Assume
+    any clinical-trial regimen did not contain these drugs. Use risk-set adjustment
+    for delayed entry (left-truncating at the NGS testing date). The model has exactly
+    these terms, with no others, named as follows: age_per_10y, exact age at diagnosis
+    in years (days from date of birth to diagnosis divided by 365.25) divided by 10,
+    entered as a single continuous linear term; female, 1 if the patient is female
+    and 0 if male; upper_tract, 1 if the primary site is in the renal pelvis or ureter,
+    otherwise 0; ever_smoker, 1 for a current or former cigarette user in those categories
+    (however long ago they quit) and 0 for never used; fgfr3_mut, 1 if any non-synonymous
+    FGFR3 mutation is found on that first sequenced specimen, otherwise 0; and visceral_mets,
+    1 if the sites of distant metastasis at diagnosis recorded for that cancer include
+    the lung, liver, or bone, otherwise 0. Report the hazard ratio, 95% CI, and p-value
+    for each term. (Treat ''bladder cancer'' here as cancer of any histology arising
+    from either the urinary bladder or the upper urinary tract / renal pelvis.)'
 - id: bladder_1.2-Q06f1d1e4
   category: 5
   text: Among patients with Stage IV bladder cancer at diagnosis whose first-line
