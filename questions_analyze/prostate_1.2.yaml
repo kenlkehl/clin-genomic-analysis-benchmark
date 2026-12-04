@@ -1,5 +1,5 @@
 cohort: prostate_1.2
-generated_at: '2026-12-04T19:55:45.343106Z'
+generated_at: '2026-12-04T20:48:11.018528Z'
 model: harder analyze pass (drafted by claude-opus-5-5, approved by the PI one at
   a time)
 schema_version: '2'
@@ -10,9 +10,9 @@ questions:
     (including cancers recorded only as Stage I-III, not otherwise specified) and
     whose initial clinical (needle biopsy or transurethral resection) Gleason primary
     and secondary patterns are both recorded, what proportion fall into each ISUP
-    grade group: grade group 1 (Gleason score 6 or less), 2 (3+4=7), 3 (4+3=7), 4
-    (score 8, including 4+4, 3+5, and 5+3), and 5 (score 9 or 10)? Report the proportion
-    and count in each group.'
+    grade group: "Grade group 1" (Gleason score 6 or less), "Grade group 2" (3+4=7),
+    "Grade group 3" (4+3=7), "Grade group 4" (score 8, including 4+4, 3+5, and 5+3),
+    and "Grade group 5" (score 9 or 10)? Report the proportion and count in each group.'
 - id: prostate_1.2-H5a10607f
   category: 5
   text: Among patients with prostate cancer who received an androgen-receptor pathway

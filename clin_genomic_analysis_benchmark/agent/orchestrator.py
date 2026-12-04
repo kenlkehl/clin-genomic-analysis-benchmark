@@ -27,7 +27,7 @@ from pathlib import Path
 from typing import Optional
 
 from ..cohorts import Cohort, resolve_cohorts
-from ..config import BANK_SHARED, RUNS_DIR, TimeoutConfig, settings
+from ..config import BANK_HARDER, BANK_SHARED, RUNS_DIR, TimeoutConfig, settings
 from ..instructions import rulebook_provenance
 from ..questions import io as q_io
 from ..questions.schema import PublicQuestion
@@ -1125,9 +1125,12 @@ def run_analyze(
     agent_max_attempts: int = 3,
     agent_retry_base_seconds: float = 5.0,
     run_id: Optional[str] = None,
-    bank: str = BANK_SHARED,
+    bank: str = BANK_HARDER,
 ) -> Path:
-    """Run an agent on every gold-unambiguous question of ``bank``. Returns the run directory."""
+    """Run an agent on every gold-unambiguous question of ``bank``. Returns the run directory.
+
+    Analyze runs use the harder bank (questions_analyze/); the CLI offers no other. ``bank`` stays
+    a parameter so tests can point the loaders elsewhere."""
     adapter_name = require_supported_adapter(agent_cmd)
     timeout_config = _timeout_config_for_adapter(adapter_name)
     sandbox = sandbox_backend_provenance()

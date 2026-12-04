@@ -1,5 +1,5 @@
 cohort: prostate_1.2
-generated_at: '2026-12-04T19:55:37.670023Z'
+generated_at: '2026-12-04T20:48:10.322894Z'
 model: claude-opus-4-8@vertex
 schema_version: '2'
 questions:
@@ -16,9 +16,9 @@ questions:
     (including cancers recorded only as Stage I-III, not otherwise specified) and
     whose initial clinical (needle biopsy or transurethral resection) Gleason primary
     and secondary patterns are both recorded, what proportion fall into each ISUP
-    grade group: grade group 1 (Gleason score 6 or less), 2 (3+4=7), 3 (4+3=7), 4
-    (score 8, including 4+4, 3+5, and 5+3), and 5 (score 9 or 10)? Report the proportion
-    and count in each group.'
+    grade group: "Grade group 1" (Gleason score 6 or less), "Grade group 2" (3+4=7),
+    "Grade group 3" (4+3=7), "Grade group 4" (score 8, including 4+4, 3+5, and 5+3),
+    and "Grade group 5" (score 9 or 10)? Report the proportion and count in each group.'
 - id: prostate_1.2-Q31783668
   category: 4
   text: How many patients in the prostate cancer cohort received a taxane for their
