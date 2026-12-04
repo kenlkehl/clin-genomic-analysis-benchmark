@@ -1,0 +1,167 @@
+cohort: panc_1.2
+generated_at: '2026-12-04T13:29:07.571420Z'
+model: harder analyze pass (drafted by claude-opus-5-5, approved by the PI one at
+  a time)
+schema_version: '2'
+questions:
+- id: panc_1.2-H0240855a
+  category: 4
+  text: Among patients whose pancreatic cancer was Stage I, II, or III at diagnosis
+    (including cancers recorded only as Stage I-III, not otherwise specified), who
+    died within 365 days after diagnosis or were followed for at least 365 days after
+    it (follow-up runs to the date of death, or to the last known alive date for patients
+    not known to have died), what proportion, with 95% Wilson CI, started a course
+    of radiation therapy for that cancer directed at the pancreas within 365 days
+    after diagnosis (from the diagnosis date through day 365)? A course is directed
+    at the pancreas if its recorded treatment sites include the pancreas.
+- id: panc_1.2-H172ee2a2
+  category: 4
+  text: 'Among patients whose pancreatic cancer was Stage I or II at diagnosis (not
+    including cancers recorded only as Stage I-III, not otherwise specified), who
+    died within 365 days after diagnosis or were followed for at least 365 days after
+    it (follow-up runs to the date of death, or to the last known alive date for patients
+    not known to have died), what proportion fall into each of the following three
+    groups, based on what happened from the diagnosis date through day 365 after it?
+    "Upfront resection": the patient had a surgical resection of the pancreas and
+    did not start a drug regimen for that cancer before it. "Drug therapy then resection":
+    the patient started a drug regimen for that cancer before the resection. "No resection":
+    the patient had no surgical resection of the pancreas in that period, whether
+    or not they received drug therapy. A surgical resection of the pancreas is a procedure
+    with a pathology report for a surgical excision that includes a specimen from
+    the pancreas; use the earliest such procedure in the period. A drug regimen is
+    any regimen for that cancer that started in the period, including regimens given
+    on a clinical trial, and "before" means on an earlier date than the resection.
+    Report the proportion and count in each group.'
+- id: panc_1.2-H2c4f4dfc
+  category: 3
+  text: 'Among patients with pancreatic cancer, fit a logistic regression with an
+    intercept, by maximum likelihood with Wald intervals, to predict the presence
+    of a KRAS mutation on the first sequenced specimen of that cancer (the specimen
+    with the earliest sequencing report): the outcome is 1 if that specimen has any
+    non-synonymous KRAS mutation, and 0 otherwise. If several specimens share the
+    earliest report date, the outcome is 1 if any of them has such a mutation, and
+    each term below is 1 if it applies to any of them. The model has exactly these
+    terms, with no others, named as follows: surgical_excision, 1 if the pathology
+    report for the procedure that obtained the specimen records that procedure as
+    a surgical excision, and 0 if it was a biopsy, cytology, or any other procedure;
+    and prior_drug_therapy, 1 if a drug regimen for that cancer (including regimens
+    given on a clinical trial) started before the date the specimen was collected,
+    and 0 otherwise. Report the odds ratio, 95% CI, and p-value for each term.'
+- id: panc_1.2-H3402c559
+  category: 8
+  text: 'Among patients with Stage IV pancreatic cancer at diagnosis whose first regimen
+    for that cancer (the earliest-starting regimen for that cancer, started on or
+    after the diagnosis date) contained oxaliplatin or gemcitabine but not both (regimens
+    given on a clinical trial count by their recorded drugs), and whose first sequenced
+    specimen of that cancer (the specimen with the earliest sequencing report; if
+    several share that date, an alteration in any of them counts) has copy-number
+    results, fit a Cox proportional hazards model for overall survival from the start
+    of that regimen, with risk-set adjustment for delayed entry: each patient enters
+    the risk set at the first sequencing report for that cancer if it comes after
+    the regimen start, and patients whose first report comes on or after their death
+    or last known alive date are excluded. SMAD4 is altered if that specimen has any
+    non-synonymous SMAD4 mutation, a homozygous deletion (copy-number value −2), or
+    a structural variant involving SMAD4. The model has exactly these terms, named
+    as follows: smad4_altered, 1 if SMAD4 is altered and 0 otherwise; oxaliplatin_if_smad4_intact,
+    1 if the regimen contained oxaliplatin and SMAD4 is not altered, otherwise 0;
+    and oxaliplatin_if_smad4_altered, 1 if the regimen contained oxaliplatin and SMAD4
+    is altered, otherwise 0. Report the hazard ratio, 95% CI, and p-value for each
+    term.'
+- id: panc_1.2-H7c645417
+  category: 6
+  text: 'Among patients whose pancreatic cancer has a known stage at diagnosis (Stage
+    I, II, III, or IV, including cancers recorded only as Stage I-III, not otherwise
+    specified) and whose first sequenced specimen of that cancer (the specimen with
+    the earliest sequencing report; if several share that date, an alteration in any
+    of them counts) has copy-number results, fit a Cox proportional hazards model
+    for overall survival from diagnosis, with risk-set adjustment for delayed entry:
+    each patient enters the risk set at the first sequencing report for that cancer,
+    and patients whose first report comes on or after their death or last known alive
+    date are excluded. The model has exactly these terms, named as follows: all_four_drivers,
+    1 if that specimen has a non-synonymous KRAS mutation, a non-synonymous TP53 mutation,
+    a CDKN2A alteration, and a SMAD4 alteration, and 0 otherwise, where a CDKN2A or
+    SMAD4 alteration is a non-synonymous mutation, a homozygous deletion (copy-number
+    value −2), or a structural variant involving the gene; and stage_iv, 1 if Stage
+    IV at diagnosis and 0 otherwise. Report the hazard ratio, 95% CI, and p-value
+    for each term.'
+- id: panc_1.2-H83aa69cc
+  category: 7
+  text: Among patients with Stage IV pancreatic cancer at diagnosis whose first regimen
+    for that cancer (the earliest-starting regimen for that cancer, started on or
+    after the diagnosis date) contained either fluorouracil, irinotecan, and oxaliplatin,
+    or gemcitabine and nab-paclitaxel (other drugs allowed; regimens given on a clinical
+    trial count by their recorded drugs; liposomal irinotecan does not count as irinotecan),
+    what is the Cox proportional hazards ratio, with 95% CI, for time to next line
+    of therapy or death, comparing the fluorouracil-irinotecan-oxaliplatin group with
+    the gemcitabine-nab-paclitaxel group? Time runs from the start of the first regimen
+    to the start of the next line of therapy or death, whichever comes first; patients
+    with neither are censored at their last known alive date. The next line of therapy
+    is the first later regimen for that cancer that contains at least one drug not
+    in the first regimen; an investigational drug counts as a new drug unless the
+    first regimen also contained one. Do not adjust for delayed entry.
+- id: panc_1.2-Hae74ea33
+  category: 6
+  text: 'Among patients with advanced pancreatic cancer, meaning Stage IV at diagnosis,
+    or Stage I, II, or III at diagnosis (including cancers recorded only as Stage
+    I-III, not otherwise specified) with a later distant metastasis as the data source
+    records it, what is the Cox proportional hazards ratio, with 95% CI, for overall
+    survival measured from the date of advanced disease (the diagnosis date for Stage
+    IV; the date of the first distant metastasis otherwise), comparing patients whose
+    first sequenced specimen of that cancer had any non-synonymous KRAS mutation with
+    patients whose first sequenced specimen did not? The first sequenced specimen
+    is the one with the earliest sequencing report; if several share that date, a
+    mutation in any of them counts. Restrict to patients whose first sequenced specimen
+    was tested on a panel covering KRAS. Use risk-set adjustment for delayed entry
+    (left truncation): each patient enters the risk set at the first sequencing report
+    for that cancer if it comes after the advanced-disease date. Patients whose first
+    sequencing report comes on or after their death or last known alive date have
+    no time at risk and are excluded.'
+- id: panc_1.2-Hb15f7097
+  category: 2
+  text: 'Among patients with pancreatic cancer who have a pathologic N category of
+    N0, N1, or N2 recorded for that cancer and for whom the data source records whether
+    cancer-directed treatment was given before pathologic staging (yes or no), fit
+    a logistic regression with an intercept, by maximum likelihood with Wald intervals,
+    to predict node-positive disease: the outcome is 1 if the pathologic N category
+    is N1 or N2, and 0 if it is N0. The model has exactly one term, named neoadjuvant:
+    1 if the data source records that treatment was given before pathologic staging,
+    and 0 if it records that none was. Read each recorded pathologic N value as the
+    AJCC N category it denotes, whatever notation it uses; exclude NX, unknown, not
+    applicable, and values that state no category. If more than one pathologic N value
+    is recorded for the cancer, use the highest category. Report the odds ratio, 95%
+    CI, and p-value for the term.'
+- id: panc_1.2-Hbb928d2b
+  category: 1
+  text: 'Among patients with Stage IV pancreatic cancer at diagnosis whose first regimen
+    for that cancer started on or after the diagnosis date and contained either gemcitabine
+    with nab-paclitaxel, or fluorouracil with irinotecan and oxaliplatin (other drugs
+    allowed in either; regimens given on a clinical trial count by their recorded
+    drugs; liposomal irinotecan does not count as irinotecan), fit a logistic regression
+    with an intercept, by maximum likelihood with Wald intervals, to predict receipt
+    of gemcitabine with nab-paclitaxel: the outcome is 1 for gemcitabine with nab-paclitaxel
+    and 0 for fluorouracil, irinotecan, and oxaliplatin. The model has exactly these
+    terms, named as follows: age_per_10y, exact age at the start of that regimen in
+    years (days from date of birth to the regimen start divided by 365.25) divided
+    by 10, entered as a single continuous linear term; and female, 1 for female and
+    0 for male. Report the odds ratio, 95% CI, and p-value for each term.'
+- id: panc_1.2-Hc051a9e5
+  category: 5
+  text: Among patients with Stage IV pancreatic cancer at diagnosis whose first regimen
+    for that cancer (the earliest-starting regimen for that cancer, started on or
+    after the diagnosis date) contained fluorouracil, irinotecan, and oxaliplatin
+    (other drugs allowed; regimens given on a clinical trial count by their recorded
+    drugs; liposomal irinotecan does not count as irinotecan), what is the Kaplan-Meier
+    median imaging-based progression-free survival in months (30.4375 days), with
+    95% CI, from the start of that regimen? An event is the first imaging report dated
+    after the regimen start whose radiologist's overall assessment of the cancer is
+    progressing, worsening, or enlarging (mixed responses do not count), or death,
+    whichever comes first. Patients with neither are censored at their last known
+    alive date, regardless of any later therapy. Do not adjust for delayed entry.
+- id: panc_1.2-Hc216f271
+  category: 2
+  text: Among patients whose pancreatic cancer was Stage I, II, or III at diagnosis
+    (including cancers recorded only as Stage I-III, not otherwise specified) and
+    who later developed a distant metastasis as the data source records it, what proportion,
+    with 95% Wilson CI, had liver involvement at their first distant metastasis, meaning
+    the liver is among the metastasis sites recorded on the date of the first distant
+    metastasis? Exclude patients for whom no metastasis site is recorded on that date.
