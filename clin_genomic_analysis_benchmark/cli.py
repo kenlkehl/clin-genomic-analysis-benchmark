@@ -267,10 +267,10 @@ def _score_or_fail(run_dir: Path) -> None:
               help="Maximum concurrent calls during automatic repair.")
 @click.option("--repair-analyze-timeout", default=None, type=click.IntRange(min=1),
               help="Override the analysis timeout during repair, in seconds.")
-@click.option("--bank", type=click.Choice(["shared", "harder"]), default="shared",
+@click.option("--bank", type=click.Choice(["shared", "harder"]), default="harder",
               show_default=True,
-              help="Question bank: the clear questions of the shared (assess) bank, or the "
-                   "analyze-only bank of harder multistep questions.")
+              help="Question bank: the analyze bank of harder multistep questions (default), "
+                   "or the clear questions of the shared (assess) bank.")
 @click.option("--run-id", default=None)
 @click.option("--verbose", is_flag=True)
 def analyze(agent: str, agent_name: str, cohort: str, question: str | None,
