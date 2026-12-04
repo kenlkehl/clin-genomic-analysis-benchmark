@@ -1,17 +1,24 @@
 cohort: prostate_1.2
-generated_at: '2026-11-26T16:43:50.460028Z'
+generated_at: '2026-12-04T19:55:37.670023Z'
 model: claude-opus-4-8@vertex
 schema_version: '2'
 questions:
 - id: prostate_1.2-Q17f290d9
   category: 3
-  text: Across all sequenced specimens in the prostate cancer cohort, how many specimens
-    show a deep (homozygous) deletion of PTEN?
+  text: Among patients with prostate cancer whose first sequenced specimen of that
+    cancer (the specimen with the earliest sequencing report; if several share that
+    date, count an alteration found in any of them) was tested on a panel covering
+    PTEN and has copy-number results, what proportion, with 95% Wilson CI, had PTEN
+    loss on that specimen?
 - id: prostate_1.2-Q1e8d34c1
   category: 2
-  text: Among patients whose primary race is recorded as Black, how many had prostate
-    cancer with high-grade disease at diagnosis (initial clinical Gleason score ≥
-    8 / ISUP grade group 4–5; missing/unknown grade treated as not high-grade)?
+  text: 'Among patients whose prostate cancer was Stage I, II, or III at diagnosis
+    (including cancers recorded only as Stage I-III, not otherwise specified) and
+    whose initial clinical (needle biopsy or transurethral resection) Gleason primary
+    and secondary patterns are both recorded, what proportion fall into each ISUP
+    grade group: grade group 1 (Gleason score 6 or less), 2 (3+4=7), 3 (4+3=7), 4
+    (score 8, including 4+4, 3+5, and 5+3), and 5 (score 9 or 10)? Report the proportion
+    and count in each group.'
 - id: prostate_1.2-Q31783668
   category: 4
   text: How many patients in the prostate cancer cohort received a taxane for their
@@ -19,10 +26,16 @@ questions:
     Assume any clinical-trial regimen did not contain a taxane.
 - id: prostate_1.2-Q5a10607f
   category: 5
-  text: Among patients with prostate cancer who received any cancer-directed regimen
-    for it, what is the median overall survival in months from the start of their
-    first regimen for the cancer in any setting, with 95% CI, with risk-set adjustment
-    for delayed cohort entry (left-truncating at the NGS testing date)?
+  text: Among patients with prostate cancer who received an androgen-receptor pathway
+    inhibitor (abiraterone, enzalutamide, apalutamide, or darolutamide) for that cancer
+    and later started a different one of these drugs, what is the Kaplan-Meier median
+    time to discontinuation of the second drug, in months (30.4375 days), with 95%
+    CI? The first drug is the earliest-starting of these four; the second is the first
+    later-starting drug among them that is a different drug from the first. Time runs
+    from the start of the second drug to its recorded discontinuation, or to death
+    if no discontinuation is recorded; patients with neither are censored at the drug's
+    last recorded administration. Use each drug's own start, discontinuation, and
+    last-administration dates.
 - id: prostate_1.2-Q62b56bf7
   category: 3
   text: Among patients whose prostate cancer was localized at diagnosis and whose
@@ -31,9 +44,11 @@ questions:
     mutation?
 - id: prostate_1.2-Q6b869850
   category: 4
-  text: Among patients with prostate cancer diagnosed at Stage IV, what proportion
-    ever received abiraterone for their prostate cancer? Assume any clinical-trial
-    regimen did not contain abiraterone.
+  text: Among patients with Stage IV prostate cancer at diagnosis who started androgen
+    deprivation therapy for that cancer (an LHRH agonist or antagonist, as recorded),
+    what proportion, with 95% Wilson CI, received treatment intensification with their
+    initial androgen deprivation therapy? Count regimens given on a clinical trial
+    by their recorded drugs.
 - id: prostate_1.2-Q8e4139df
   category: 2
   text: Among patients in the prostate cancer cohort, how many had ISUP grade group
@@ -53,18 +68,25 @@ questions:
     for delayed cohort entry (left-truncating at NGS testing date)?
 - id: prostate_1.2-Q98cef48a
   category: 1
-  text: Among patients whose prostate cancer was diagnosed at Stage I–III, what proportion
-    were born before 1940?
+  text: Among patients with localized prostate cancer at diagnosis, what proportion,
+    with 95% Wilson CI, were born before 1940 (birth year 1939 or earlier)?
 - id: prostate_1.2-Q9e43be6a
   category: 2
-  text: Among patients whose prostate cancer was Stage IV at diagnosis and had a deep
-    (homozygous) PTEN deletion, what proportion had bone metastases at diagnosis (within
-    30 days after diagnosis, as the data source records bone metastases and their
-    dates; patients with no recorded bone metastasis counted as without)?
+  text: Among patients whose prostate cancer has a pathologic T category of T2, T3,
+    or T4 recorded for that cancer and for whom the data source records that no cancer-directed
+    treatment was given before pathologic staging, what proportion, with 95% Wilson
+    CI, had a pathologic T3 or T4 category (extraprostatic extension, seminal vesicle
+    invasion, or invasion of adjacent structures)? Read each recorded pathologic T
+    value as the AJCC T category it denotes, whatever notation it uses; exclude TX,
+    T0, unknown, not applicable, values that state no category, and values written
+    with a clinical (c) prefix. If more than one pathologic T value is recorded for
+    the cancer, use the highest category.
 - id: prostate_1.2-Qa6e104e6
   category: 2
-  text: What proportion of patients in the prostate cancer cohort had Stage IV prostate
-    cancer at diagnosis, excluding patients whose stage at diagnosis is unknown?
+  text: Among patients with prostate cancer whose stage at diagnosis is known and
+    whose primary race is recorded as Black or White, how does the likelihood of Stage
+    IV disease at diagnosis compare between Black and White patients? Give the estimate
+    with a 95% CI.
 - id: prostate_1.2-Qafe15a6b
   category: 7
   text: Among patients whose prostate cancer was Stage IV at diagnosis and later became
@@ -79,23 +101,39 @@ questions:
     by patients in the prostate cancer cohort?
 - id: prostate_1.2-Qd8337668
   category: 3
-  text: Among patients whose prostate cancer was ISUP grade group 4–5 on initial clinical
-    assessment at diagnosis, how many had a PTEN mutation?
+  text: 'Among patients with prostate cancer whose initial clinical (biopsy) Gleason
+    patterns are recorded and whose first sequenced specimen of that cancer (the specimen
+    with the earliest sequencing report; if several share that date, an alteration
+    in any of them counts) was tested on a panel covering PTEN and has copy-number
+    results, fit a logistic regression with an intercept, by maximum likelihood with
+    Wald intervals, to predict the presence of a PTEN alteration on that specimen:
+    the outcome is 1 if it has a non-synonymous PTEN mutation or a homozygous deletion
+    (copy-number value −2), and 0 otherwise. The model has a term high_grade, 1 for
+    ISUP grade group 4 or 5 (Gleason score 8-10) and 0 for grade groups 1-3, and is
+    adjusted for standard clinical risk factors at diagnosis. Report the odds ratio,
+    95% CI, and p-value for each term.'
 - id: prostate_1.2-Qdb8fc80a
   category: 5
-  text: Among patients with Stage IV prostate cancer at diagnosis, what is the median
-    overall survival in months from diagnosis (Kaplan-Meier estimate with 95% CI),
-    with risk-set adjustment for delayed cohort entry (left-truncating at NGS testing
-    date)?
+  text: Among patients with Stage IV prostate cancer at diagnosis, what is the Kaplan-Meier
+    median overall survival from diagnosis in months (30.4375 days), with 95% CI,
+    accounting for the fact that patients entered the cohort only once their cancer
+    had been sequenced?
 - id: prostate_1.2-Qf4eb2c93
   category: 1
-  text: What was the median age at prostate cancer diagnosis (in years), with 95%
-    confidence interval?
+  text: Among patients with prostate cancer whose medical oncologist's assessment
+    in a clinic note records castration-resistant prostate cancer at least once, what
+    is the median exact age in years (days from date of birth divided by 365.25) at
+    the first such note, with a distribution-free 95% CI based on order statistics?
 - id: prostate_1.2-Qf6226dee
   category: 3
-  text: Among patients who ever received abiraterone or enzalutamide for their prostate
-    cancer, what proportion had a TP53 mutation? Assume any clinical-trial regimen
-    did not contain abiraterone or enzalutamide.
+  text: Among patients with prostate cancer who started androgen deprivation therapy
+    for that cancer (the earliest start of any LHRH agonist or antagonist, such as
+    leuprolide, goserelin, triptorelin, or degarelix) and who have at least one sequenced
+    specimen of that cancer collected after that start, consider the earliest-collected
+    such specimen; if several were collected on that date, an alteration in any of
+    them counts. Exclude patients whose earliest such specimen lacks copy-number results
+    or was tested on a panel not covering AR. What proportion, with 95% Wilson CI,
+    have an AR amplification (copy-number value 2) on that specimen?
 - id: prostate_1.2-Q0358d0d9
   category: 6
   text: Among patients in the prostate cancer cohort whose cancer became advanced
@@ -173,10 +211,24 @@ questions:
     specimen had a TP53 mutation, what proportion died within 2 years of diagnosis?
 - id: prostate_1.2-Qd0f4b68f
   category: 4
-  text: What proportion of patients in the prostate cancer cohort ever received platinum-based
-    chemotherapy (carboplatin, cisplatin, or oxaliplatin) for their prostate cancer
-    at any point during follow-up? Assume any clinical-trial regimen did not contain
-    platinum-based chemotherapy.
+  text: 'Among patients with prostate cancer who started docetaxel or cabazitaxel
+    for that cancer (the index date is the earliest start of either drug), who have
+    at least one sequenced specimen of that cancer collected on or before the index
+    date with copy-number results on a panel covering TP53, RB1, and PTEN, and who
+    died within 365 days after the index date or were followed for at least 365 days
+    after it (follow-up runs to the date of death, or to the last known alive date
+    for patients not known to have died), fit a logistic regression with an intercept,
+    by maximum likelihood with Wald intervals, to predict the start of any platinum
+    drug (carboplatin, cisplatin, or oxaliplatin) for that cancer from the index date
+    through day 365 after it, including a platinum drug started on the index date
+    itself: the outcome is 1 if one was started in that period and 0 otherwise. Use
+    each drug''s own start date, and count regimens given on a clinical trial by their
+    recorded drugs. The model has exactly one term, named avpc_signature: 1 if at
+    least two of TP53, RB1, and PTEN are altered, and 0 otherwise, where a gene is
+    altered if any specimen collected on or before the index date that meets the conditions
+    above has a non-synonymous mutation, a homozygous deletion (copy-number value
+    −2), or a structural variant involving that gene. Report the odds ratio, 95% CI,
+    and p-value for the term.'
 - id: prostate_1.2-Qd76d75ea
   category: 7
   text: Among patients with prostate cancer, considering each patient's first regimen
