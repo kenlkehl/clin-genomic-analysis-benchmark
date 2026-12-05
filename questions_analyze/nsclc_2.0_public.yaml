@@ -1,5 +1,5 @@
 cohort: nsclc_2.0_public
-generated_at: '2026-12-05T12:14:19.940311Z'
+generated_at: '2026-12-05T15:17:51.635879Z'
 model: harder analyze pass (drafted by claude-opus-5-5, approved by the PI one at
   a time)
 schema_version: '2'
@@ -24,7 +24,7 @@ questions:
     model for overall survival from diagnosis, with risk-set adjustment for delayed
     entry (left-truncating at the NGS testing date). Genomic terms come only from
     the first sequenced specimen of that cancer (the specimen with the earliest sequencing
-    report; if several share that date, any of them), read only if it was sequenced
+    report; if several share that date, each of them), read only if it was sequenced
     on a panel covering TP53, STK11, and KEAP1; patients with no such first sequenced
     specimen are excluded. The model has exactly these terms, with no others, named
     as follows: tp53_mut, stk11_mut, and keap1_mut, each 1 if any non-synonymous mutation
@@ -38,7 +38,7 @@ questions:
     curated histology categories and who were recorded at diagnosis as current or
     former cigarette users in the data source''s cigarette-use categories, using the
     first sequenced specimen of that cancer (the specimen with the earliest sequencing
-    report; if several share that date, any of them), read only if it was sequenced
+    report; if several share that date, each of them), read only if it was sequenced
     on a panel covering KRAS, EGFR, ALK, ROS1, and RET, and excluding patients with
     no such specimen, what proportion of patients falls in each driver group? Assign
     each patient the first group that applies: ''KRAS G12C''; ''Other KRAS mutation''
@@ -49,7 +49,7 @@ questions:
   category: 3
   text: In the NSCLC cohort, using each patient's first sequenced specimen of their
     NSCLC (the specimen with the earliest sequencing report; if several share that
-    date, any of them), read only if it has copy-number results from a sequencing
+    date, each of them), read only if it has copy-number results from a sequencing
     panel whose copy-number calls report low-level changes (values 1 and -1) as well
     as amplifications and deep deletions, and excluding patients with no such specimen,
     what proportion of patients, with 95% Wilson CI, have a MET copy-number gain,
@@ -110,7 +110,7 @@ questions:
   text: 'Among patients whose NSCLC was classified as adenocarcinoma in the data source''s
     curated histology categories, using the first sequenced specimen of that cancer
     (the specimen with the earliest sequencing report; if several share that date,
-    any of them), read only if it was sequenced on a panel covering EGFR, and excluding
+    each of them), read only if it was sequenced on a panel covering EGFR, and excluding
     patients with no such specimen, what proportion of patients falls in each EGFR
     class? Assign each patient the first class that applies: ''Exon 19 deletion''
     (an in-frame deletion within EGFR exon 19, with or without an accompanying insertion);

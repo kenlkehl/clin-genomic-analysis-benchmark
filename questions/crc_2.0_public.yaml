@@ -1,5 +1,5 @@
 cohort: crc_2.0_public
-generated_at: '2026-12-05T12:14:19.390630Z'
+generated_at: '2026-12-05T15:17:51.076097Z'
 model: claude-opus-4-8@vertex
 schema_version: '2'
 questions:
@@ -43,7 +43,7 @@ questions:
     by maximum likelihood with Wald intervals, to predict the presence of a BRAF V600E
     mutation (a BRAF mutation with protein change V600E) on the first sequenced specimen
     of that cancer (the specimen with the earliest sequencing report; if several share
-    that date, any of them): the outcome is 1 if such a mutation is present and 0
+    that date, each of them): the outcome is 1 if such a mutation is present and 0
     otherwise. The model has exactly these terms, with no others, named as follows:
     mucinous_or_signet, 1 if the recorded histology is mucinous adenocarcinoma, mucin-producing
     adenocarcinoma, or signet ring cell carcinoma, otherwise 0 (including cancers
@@ -85,7 +85,7 @@ questions:
     proportional-hazards model for overall survival from diagnosis, with risk-set
     adjustment for delayed entry (left-truncating at the NGS testing date). Genomic
     terms come only from the first sequenced specimen of that cancer (the specimen
-    with the earliest sequencing report; if several share that date, any of them),
+    with the earliest sequencing report; if several share that date, each of them),
     read only if it was sequenced on a panel covering KRAS and BRAF. The model has
     exactly these terms, with no others, named as follows: kras_mut, 1 if any non-synonymous
     KRAS mutation is found, otherwise 0; braf_v600e, 1 if a BRAF mutation with protein

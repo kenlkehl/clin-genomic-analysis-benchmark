@@ -1,5 +1,5 @@
 cohort: breast_1.2
-generated_at: '2026-12-05T12:14:19.940311Z'
+generated_at: '2026-12-05T15:17:51.635879Z'
 model: harder analyze pass (drafted by claude-opus-5-5, approved by the PI one at
   a time)
 schema_version: '2'
@@ -76,7 +76,7 @@ questions:
     it, is negative), what proportion, with 95% Wilson CI, have an ERBB2 low-level
     gain or amplification (copy-number value 1 or 2) on the first sequenced specimen
     of that cancer (the specimen with the earliest sequencing report; if several share
-    that date, any of them)? Read a specimen only if it has copy-number results from
+    that date, each of them)? Read a specimen only if it has copy-number results from
     a sequencing panel whose copy-number calls report low-level changes (values 1
     and -1) as well as amplifications and deep deletions; patients with no such first
     sequenced specimen are excluded. (Restrict to cancers the data source records
