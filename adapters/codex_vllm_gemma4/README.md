@@ -21,6 +21,14 @@ Known deployments:
 Check `max_model_len` in the server's `/v1/models` response and set
 `VLLM_CONTEXT_WINDOW` to match.
 
+Codex sends no reasoning effort for these models, so a server whose thinking
+mode is off by default runs with it off. Set `VLLM_REASONING_EFFORT` (`low`,
+`medium` or `high`) to have the bridge add `reasoning.effort` to every request.
+On Gemma-family models, vLLM treats any value as a switch that turns thinking
+on. The bridge audit records the effort sent with each request
+(`reasoning_effort`) and how many reasoning items came back
+(`reasoning_item_count`). The manifest records it as the run's effort.
+
 The adapter does not depend on or modify `~/.codex/config.toml`. Each question runs
 in the benchmark's mandatory bubblewrap isolation with a disposable Codex home.
 The cohort is read-only and only the per-question scratch directory is writable;

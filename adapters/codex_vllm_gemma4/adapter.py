@@ -97,7 +97,18 @@ def _bridge_config() -> BridgeConfig:
             "VLLM_MAX_RETRY_SLEEP_SECONDS", 30.0, minimum=0.0
         ),
         max_requests=_env_int("VLLM_MAX_REQUESTS", 256),
+        reasoning_effort=_reasoning_effort(),
     )
+
+
+def _reasoning_effort() -> str | None:
+    """``VLLM_REASONING_EFFORT``: added to every request (switches thinking on)."""
+    effort = os.environ.get("VLLM_REASONING_EFFORT", "").strip().lower()
+    if not effort:
+        return None
+    if effort not in {"low", "medium", "high"}:
+        raise RuntimeError("VLLM_REASONING_EFFORT must be 'low', 'medium', or 'high'")
+    return effort
 
 
 def _save_attempt_logs(

@@ -67,6 +67,9 @@ class BridgeConfig:
     max_retry_sleep_seconds: float = 30.0
     max_requests: int = 256
     reasoning_fallback: bool = False
+    # Added to every forwarded request; on Gemma-family models any value
+    # switches thinking on. None forwards Codex's request unchanged.
+    reasoning_effort: str | None = None
 
     @property
     def responses_url(self) -> str:
@@ -546,14 +549,24 @@ class VLLMResponsesBridge(AbstractContextManager["VLLMResponsesBridge"]):
                     body = json.loads(self.rfile.read(length))
                     if not isinstance(body, dict):
                         raise BridgeError("request JSON must be an object", status=400)
+                    reasoning = body.get("reasoning")
+                    reasoning = dict(reasoning) if isinstance(reasoning, dict) else {}
+                    if bridge.config.reasoning_effort:
+                        reasoning["effort"] = bridge.config.reasoning_effort
+                        body["reasoning"] = reasoning
                     bridge._audit({
                         "event": "request",
                         "request_number": request_number,
                         "input_item_count": len(body.get("input") or []),
                         "tool_count": len(body.get("tools") or []),
                         "stream": bool(body.get("stream")),
+                        "reasoning_effort": reasoning.get("effort"),
                     })
                     upstream = client.complete(body)
+                    # Counted before repair, which drops reasoning items.
+                    reasoning_items = sum(
+                        1 for item in upstream.get("output") or []
+                        if isinstance(item, dict) and item.get("type") == "reasoning")
                     reasoning_promoted = False
                     if bridge.config.reasoning_fallback:
                         upstream, reasoning_promoted = promote_reasoning_to_message(
@@ -582,6 +595,7 @@ class VLLMResponsesBridge(AbstractContextManager["VLLMResponsesBridge"]):
                         "event": "response",
                         "request_number": request_number,
                         "output_item_count": len(response.get("output") or []),
+                        "reasoning_item_count": reasoning_items,
                         "repaired_tool_call_count": repaired_count,
                         "reasoning_promoted": reasoning_promoted,
                     })

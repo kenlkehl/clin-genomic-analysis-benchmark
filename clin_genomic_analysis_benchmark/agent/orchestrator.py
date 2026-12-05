@@ -105,6 +105,7 @@ _SAFE_AGENT_ENV_VARS = (
     "VLLM_MAX_RETRY_SLEEP_SECONDS",
     "VLLM_MAX_REQUESTS",
     "VLLM_CONTEXT_WINDOW",
+    "VLLM_REASONING_EFFORT",
     "OPENCODE_AGENT",
     "OPENCODE_MAX_OUTPUT_TOKENS",
     "OPENCODE_MAX_ATTEMPTS",
@@ -335,6 +336,7 @@ def _vllm_gemma_provenance(
     if not base_url.endswith("/v1"):
         base_url += "/v1"
     context_window = env.get("VLLM_CONTEXT_WINDOW", "").strip()
+    effort = env.get("VLLM_REASONING_EFFORT", "").strip().lower()
     return {
         "adapter": "codex_vllm_gemma4",
         "provider": "local_vllm_gemma4",
@@ -347,9 +349,11 @@ def _vllm_gemma_provenance(
             if env.get("CODEX_MODEL", "").strip()
             else "adapter_default"
         ),
-        "effort_level": None,
-        "effort_supported": False,
-        "effort_source": "adapter_unset",
+        # The bridge adds VLLM_REASONING_EFFORT to every request; unset, Codex
+        # sends none for these models and the server's default applies.
+        "effort_level": effort or None,
+        "effort_supported": bool(effort),
+        "effort_source": "VLLM_REASONING_EFFORT" if effort else "adapter_unset",
         "base_url": base_url,
         "base_url_source": (
             "VLLM_BASE_URL"

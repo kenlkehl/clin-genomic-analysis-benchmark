@@ -403,3 +403,48 @@ def test_adapter_is_registered_and_provenance_excludes_token():
         "VLLM_CONTEXT_WINDOW": "250000",
     }
     assert "must-not-appear" not in str(provenance)
+
+
+def test_bridge_adds_the_configured_reasoning_effort_and_audits_it(monkeypatch, tmp_path):
+    seen = []
+
+    def fake_complete(self, payload):
+        seen.append(payload)
+        return {"id": "resp_test", "object": "response", "status": "completed",
+                "model": "m", "output": [_reasoning("thinking"), _message("done")],
+                "usage": {"input_tokens": 1, "output_tokens": 1, "total_tokens": 2}}
+
+    monkeypatch.setattr(VLLMResponsesClient, "complete", fake_complete)
+    for effort, audit_name in (("medium", "on.jsonl"), (None, "off.jsonl")):
+        config = BridgeConfig(base_url="http://unused.invalid/v1", model="m",
+                              reasoning_effort=effort)
+        with VLLMResponsesBridge(config, audit_path=tmp_path / audit_name) as bridge:
+            request = urllib.request.Request(
+                f"{bridge.base_url}/responses",
+                data=json.dumps({"input": "hi", "reasoning": {"summary": "auto"}}).encode(),
+                headers={"Authorization": f"Bearer {bridge.bearer_token}",
+                         "Content-Type": "application/json"},
+            )
+            urllib.request.urlopen(request).read()
+
+    assert seen[0]["reasoning"] == {"summary": "auto", "effort": "medium"}
+    assert seen[1]["reasoning"] == {"summary": "auto"}
+    on = [json.loads(line) for line in (tmp_path / "on.jsonl").read_text().splitlines()]
+    assert [r["reasoning_effort"] for r in on if r["event"] == "request"] == ["medium"]
+    assert [r["reasoning_item_count"] for r in on if r["event"] == "response"] == [1]
+
+
+def test_reasoning_effort_setting_is_validated_and_recorded(monkeypatch):
+    monkeypatch.setenv("VLLM_REASONING_EFFORT", "Medium")
+    assert adapter._reasoning_effort() == "medium"
+    monkeypatch.setenv("VLLM_REASONING_EFFORT", "max")
+    with pytest.raises(RuntimeError, match="VLLM_REASONING_EFFORT"):
+        adapter._reasoning_effort()
+
+    provenance = _agent_provenance(
+        "bash adapters/codex_vllm_gemma4/run.sh",
+        environ={"VLLM_MODEL": "google/medgemma-2-26b-a4b-it", "VLLM_REASONING_EFFORT": "medium"},
+    )
+    assert (provenance["effort_level"], provenance["effort_supported"],
+            provenance["effort_source"]) == ("medium", True, "VLLM_REASONING_EFFORT")
+    assert provenance["environment"]["VLLM_REASONING_EFFORT"] == "medium"
