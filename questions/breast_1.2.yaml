@@ -1,5 +1,5 @@
 cohort: breast_1.2
-generated_at: '2026-12-05T15:17:51.076097Z'
+generated_at: '2026-12-05T19:05:42.496077Z'
 model: claude-opus-4-8@vertex
 schema_version: '2'
 questions:
@@ -386,6 +386,4 @@ questions:
   text: Among patients with metastatic breast cancer (Stage IV at diagnosis, or a
     distant metastasis after a Stage I–III diagnosis), what proportion had a first
     regimen started on or after the onset of metastatic disease that contained cytotoxic
-    chemotherapy, counting antibody–drug conjugates with a cytotoxic payload (such
-    as trastuzumab deruxtecan or sacituzumab govitecan) as chemotherapy, with 95%
-    CI? Assume any clinical-trial regimen did not contain chemotherapy.
+    chemotherapy, with 95% CI? Assume any clinical-trial regimen did not contain chemotherapy.
