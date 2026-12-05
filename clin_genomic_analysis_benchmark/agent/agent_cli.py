@@ -33,6 +33,7 @@ _CLIS = (
 )
 # ``--version`` needs no credentials; run it with only these host variables.
 _PROBE_ENV = ("PATH", "HOME", "LANG", "LC_ALL", "TMPDIR")
+_NO_AUTO_UPDATE_ENV = {"AGY_CLI_DISABLE_AUTO_UPDATE": "true", "DISABLE_AUTOUPDATER": "1"}
 _PROBE_TIMEOUT_SECONDS = 30
 _MAX_VERSION_CHARS = 200
 UNRECORDED = "unrecorded"
@@ -67,6 +68,9 @@ class AgentCli:
 
 def probe_version(executable: str) -> tuple[Optional[str], Optional[str]]:
     env = {name: os.environ[name] for name in _PROBE_ENV if os.environ.get(name)}
+    # A host CLI call can update the CLI in place (an `agy` call did on
+    # 2026-12-05); the probe must never be the thing that changes the build.
+    env.update(_NO_AUTO_UPDATE_ENV)
     try:
         proc = subprocess.run(
             [executable, "--version"],

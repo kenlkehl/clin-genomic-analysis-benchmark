@@ -27,7 +27,9 @@ returns the reply text. The harness, not the SDK, retries failed calls.
 from __future__ import annotations
 
 import os
+import re
 import threading
+from collections.abc import Mapping
 from dataclasses import asdict, dataclass, field
 from typing import Any, Optional, Protocol
 from urllib.parse import urlsplit, urlunsplit
@@ -103,6 +105,47 @@ def _redacted_url(url: Optional[str]) -> Optional[str]:
     return urlunsplit((parts.scheme, host, parts.path, "", ""))
 
 
+# Where each request format carries reasoning effort.
+_EFFORT_PATHS = (
+    ("output_config", "effort"),   # Anthropic Messages
+    ("reasoning_effort",),         # OpenAI Chat Completions (Vertex, Azure, compatible)
+    ("reasoning", "effort"),       # OpenAI Responses
+)
+
+
+# Documented defaults for requests that send no effort. Anthropic documents
+# medium as the default effort for Claude Opus 5.5 and Haiku 5.5, which is how
+# the 2026 Opus 5.5 and Haiku 5.5 assess runs (sent without an effort) ran.
+_DOCUMENTED_DEFAULT_EFFORT = {
+    "claude-opus-5-5": "medium",
+    "claude-haiku-5-5": "medium",
+}
+
+
+def _canonical_claude_model(model: str) -> Optional[str]:
+    """``claude-<family>-<version>`` at the end of a model or endpoint name."""
+    match = re.search(r"(claude-[a-z]+-\d+(?:-\d+)?)(?:@\d+)?$", model.strip())
+    return match.group(1) if match else None
+
+
+def request_effort(params: Mapping[str, Any], model: str = "") -> dict[str, Any]:
+    """The reasoning effort the request sets, and which parameter set it.
+
+    When no parameter sets it, the provider's default for the model applies.
+    That default is recorded only where the provider documents it."""
+    for path in _EFFORT_PATHS:
+        value: Any = params
+        for key in path:
+            value = value.get(key) if isinstance(value, Mapping) else None
+        if value is not None:
+            return {"effort_level": str(value), "effort_source": "params." + ".".join(path)}
+    documented = _DOCUMENTED_DEFAULT_EFFORT.get(_canonical_claude_model(model) or "")
+    if documented:
+        return {"effort_level": documented,
+                "effort_source": "anthropic_documented_default_not_sent"}
+    return {"effort_level": None, "effort_source": "provider_default_not_sent"}
+
+
 def _base_provenance(config: BackendConfig) -> dict[str, Any]:
     return {
         "provider": config.provider,
@@ -110,6 +153,7 @@ def _base_provenance(config: BackendConfig) -> dict[str, Any]:
         "max_tokens": config.max_tokens,
         "temperature": config.temperature,
         "params": dict(config.params),
+        **request_effort(config.params, config.model),
         "request_timeout_seconds": config.request_timeout_seconds,
     }
 

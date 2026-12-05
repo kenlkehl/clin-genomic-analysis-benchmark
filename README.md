@@ -286,6 +286,18 @@ appears at the top of generated scorecards. An assess run's manifest records
 base URL) and the SHA-256 of the rulebook files its prompt was built from. API
 keys and credential paths are never included.
 
+Every run records its reasoning effort. Analyze records it in `agent_provenance`
+(`effort_level`, `effort_source`). Assess records the effort its requests set
+(`params.output_config.effort`, `params.reasoning_effort` or
+`params.reasoning.effort`), and both scorecards show an Effort line. An assess
+request that sends no effort runs at the provider's default. That default is
+recorded only where the provider documents it: medium for Claude Opus 5.5 and
+Haiku 5.5 (`anthropic_documented_default_not_sent`). This covers the 2026 Opus
+and Haiku assess runs, which sent no effort. Otherwise the record says the
+default is unknown. To pin effort explicitly, pass it with `--params`, for
+example `'{"output_config": {"effort": "medium"}}'` or
+`'{"reasoning_effort": "medium"}'`.
+
 The harness also pins the agent CLI (Claude Code, Codex, OpenCode or Antigravity)
 for the whole analyze run. It resolves the adapter's `CLAUDE_BIN`, `CODEX_BIN`,
 `OPENCODE_BIN` or `AGY_BIN` (or the command on `PATH`) once, to an absolute path,

@@ -793,7 +793,7 @@ def _antigravity_provenance(
 
     model = env.get("AGY_MODEL", "").strip() or None
     model_effort_match = re.search(
-        r"(?:\((low|medium|high)\)|-(low|medium|high))\s*$",
+        r"(?:\((low|medium|high|xhigh|max)\)|-(low|medium|high|xhigh|max))\s*$",
         model or "",
         re.I,
     )

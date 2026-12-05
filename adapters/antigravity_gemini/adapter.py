@@ -283,9 +283,9 @@ def _agy_effort() -> str | None:
     effort = os.environ.get("AGY_EFFORT", "").strip().lower()
     if not effort:
         return None
-    if effort not in {"low", "medium", "high"}:
+    if effort not in {"low", "medium", "high", "xhigh", "max"}:
         raise AntigravityInvocationError(
-            "AGY_EFFORT must be 'low', 'medium', or 'high'"
+            "AGY_EFFORT must be 'low', 'medium', 'high', 'xhigh', or 'max'"
         )
     return effort
 

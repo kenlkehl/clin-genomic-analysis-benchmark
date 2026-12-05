@@ -64,6 +64,7 @@ def provenance_lines(provenance: dict, task: str) -> list[str]:
     if task == "assess":
         if provenance.get("params"):
             lines.append(f"- **Request parameters**: `{json.dumps(provenance['params'])}`")
+        lines.append(f"- **Effort**: {assess_effort_text(provenance)}")
     elif provenance.get("effort_supported") is False:
         lines.append("- **Effort**: not applicable (model does not support configurable effort)")
     elif provenance.get("effort_level"):
@@ -73,6 +74,22 @@ def provenance_lines(provenance: dict, task: str) -> list[str]:
     if task == "analyze":
         lines.append(f"- **Agent CLI**: {agent_cli_text(provenance)}")
     return lines
+
+
+def assess_effort_text(provenance: dict) -> str:
+    """The effort an assess run's requests set; derived from ``params`` for
+    manifests written before effort was recorded separately."""
+    from ..assess.backends import request_effort
+
+    effort = (provenance if "effort_source" in provenance
+              else request_effort(provenance.get("params") or {},
+                                  str(provenance.get("model") or "")))
+    if effort.get("effort_source") == "anthropic_documented_default_not_sent":
+        return (f"`{effort['effort_level']}` (Anthropic's documented default for this "
+                "model; the request sent no effort)")
+    if effort.get("effort_level"):
+        return f"`{effort['effort_level']}` (request `{effort['effort_source']}`)"
+    return "not set in the request; the provider's default for the model applies"
 
 
 def agent_cli_text(provenance: dict) -> str:
