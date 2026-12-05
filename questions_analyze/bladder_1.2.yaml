@@ -1,5 +1,5 @@
 cohort: bladder_1.2
-generated_at: '2026-12-03T17:30:09.701323Z'
+generated_at: '2026-12-05T12:14:19.940311Z'
 model: harder analyze pass (drafted by claude-opus-5-5, approved by the PI one at
   a time)
 schema_version: '2'
@@ -75,20 +75,20 @@ questions:
   category: 5
   text: Among patients whose first single-agent regimen for their bladder cancer of
     atezolizumab, avelumab, durvalumab, nivolumab, or pembrolizumab (that drug alone,
-    not on a clinical trial) came after an earlier regimen for that cancer whose recorded
-    drugs include cisplatin or carboplatin (trial or not), and whose first sequencing
-    report for that cancer is dated on or before the start date of that checkpoint-inhibitor
-    regimen, what is the distribution of their status 182 days after starting that
-    checkpoint-inhibitor regimen (the start date is day 0)? Include only patients
-    who died within 182 days of starting that regimen or were followed for at least
-    182 days after starting it (follow-up runs to the date of death, or to the last
-    known alive date for patients not known to have died). Classify each patient,
-    in this order of precedence, as 'Died' if they died on or before day 182; otherwise
-    'Progressed' if any imaging report for a scan dated from day 1 to day 182 has
-    a radiologist assessment that the cancer is progressing, worsening, or enlarging;
-    otherwise 'Alive without progression'. Report the proportion of patients in each
-    category. (Treat 'bladder cancer' here as cancer of any histology arising from
-    either the urinary bladder or the upper urinary tract / renal pelvis.)
+    not on a clinical trial) came after an earlier regimen for that cancer that contained
+    cisplatin or carboplatin and was not a clinical-trial regimen, and whose first
+    sequencing report for that cancer is dated on or before the start date of that
+    checkpoint-inhibitor regimen, what is the distribution of their status 182 days
+    after starting that checkpoint-inhibitor regimen (the start date is day 0)? Include
+    only patients who died within 182 days of starting that regimen or were followed
+    for at least 182 days after starting it (follow-up runs to the date of death,
+    or to the last known alive date for patients not known to have died). Classify
+    each patient, in this order of precedence, as 'Died' if they died on or before
+    day 182; otherwise 'Progressed' if any imaging report for a scan dated from day
+    1 to day 182 has a radiologist assessment that the cancer is progressing, worsening,
+    or enlarging; otherwise 'Alive without progression'. Report the proportion of
+    patients in each category. (Treat 'bladder cancer' here as cancer of any histology
+    arising from either the urinary bladder or the upper urinary tract / renal pelvis.)
 - id: bladder_1.2-H79a8ab4a
   category: 7
   text: 'Among patients whose bladder cancer arose in the urinary bladder and was

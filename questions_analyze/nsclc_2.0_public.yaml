@@ -1,5 +1,5 @@
 cohort: nsclc_2.0_public
-generated_at: '2026-12-03T17:30:09.701323Z'
+generated_at: '2026-12-05T12:14:19.940311Z'
 model: harder analyze pass (drafted by claude-opus-5-5, approved by the PI one at
   a time)
 schema_version: '2'
@@ -15,8 +15,8 @@ questions:
     if the next regimen for that cancer started within 42 days after carboplatin's
     last date and contained pemetrexed, with or without bevacizumab, and no other
     drugs. A drug's last date is its end date if the data source records it as discontinued,
-    and otherwise its last known administration date. (Include all NSCLC histologic
-    subtypes.)
+    and otherwise its last known administration date. Assume any clinical-trial regimen
+    did not contain pemetrexed. (Include all NSCLC histologic subtypes.)
 - id: nsclc_2.0_public-H1f9df13e
   category: 6
   text: 'Among patients whose NSCLC was Stage IV at diagnosis and classified as adenocarcinoma

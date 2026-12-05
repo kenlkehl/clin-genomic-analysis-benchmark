@@ -1,5 +1,5 @@
 cohort: nsclc_2.0_public
-generated_at: '2026-12-03T17:30:09.070990Z'
+generated_at: '2026-12-05T12:14:19.390630Z'
 model: claude-opus-4-8@vertex
 schema_version: '2'
 questions:
@@ -75,8 +75,8 @@ questions:
     if the next regimen for that cancer started within 42 days after carboplatin's
     last date and contained pemetrexed, with or without bevacizumab, and no other
     drugs. A drug's last date is its end date if the data source records it as discontinued,
-    and otherwise its last known administration date. (Include all NSCLC histologic
-    subtypes.)
+    and otherwise its last known administration date. Assume any clinical-trial regimen
+    did not contain pemetrexed. (Include all NSCLC histologic subtypes.)
 - id: nsclc_2.0_public-Q15d8058e
   category: 7
   text: Among patients with NSCLC that was Stage IV at diagnosis, what is the hazard
@@ -145,7 +145,8 @@ questions:
     monotherapy after progression on a regimen containing erlotinib, gefitinib, or
     afatinib, what is the median PFS-I in months, with 95% CI, measured from the start
     of the first such osimertinib regimen, with risk-set adjustment for delayed cohort
-    entry (left-truncating at NGS testing date), excluding clinical-trial regimens?
+    entry (left-truncating at NGS testing date)? Assume any clinical-trial regimen
+    did not contain osimertinib, erlotinib, gefitinib, or afatinib.
 - id: nsclc_2.0_public-Q51a30c03
   category: 5
   text: Among patients with NSCLC that was Stage IV at diagnosis whose first regimen

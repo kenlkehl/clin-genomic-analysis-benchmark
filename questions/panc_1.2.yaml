@@ -1,5 +1,5 @@
 cohort: panc_1.2
-generated_at: '2026-12-04T13:28:57.435957Z'
+generated_at: '2026-12-05T12:14:19.390630Z'
 model: claude-opus-4-8@vertex
 schema_version: '2'
 questions:
@@ -138,8 +138,8 @@ questions:
   text: 'Among patients with Stage IV pancreatic cancer at diagnosis whose first regimen
     for that cancer started on or after the diagnosis date and contained either gemcitabine
     with nab-paclitaxel, or fluorouracil with irinotecan and oxaliplatin (other drugs
-    allowed in either; regimens given on a clinical trial count by their recorded
-    drugs; liposomal irinotecan does not count as irinotecan), fit a logistic regression
+    allowed in either; liposomal irinotecan does not count as irinotecan), excluding
+    patients whose first regimen was a clinical-trial regimen, fit a logistic regression
     with an intercept, by maximum likelihood with Wald intervals, to predict receipt
     of gemcitabine with nab-paclitaxel: the outcome is 1 for gemcitabine with nab-paclitaxel
     and 0 for fluorouracil, irinotecan, and oxaliplatin. The model has exactly these
@@ -202,22 +202,21 @@ questions:
   category: 8
   text: 'Among patients with Stage IV pancreatic cancer at diagnosis whose first regimen
     for that cancer (the earliest-starting regimen for that cancer, started on or
-    after the diagnosis date) contained oxaliplatin or gemcitabine but not both (regimens
-    given on a clinical trial count by their recorded drugs), and whose first sequenced
-    specimen of that cancer (the specimen with the earliest sequencing report; if
-    several share that date, an alteration in any of them counts) has copy-number
-    results, fit a Cox proportional hazards model for overall survival from the start
-    of that regimen, with risk-set adjustment for delayed entry: each patient enters
-    the risk set at the first sequencing report for that cancer if it comes after
-    the regimen start, and patients whose first report comes on or after their death
-    or last known alive date are excluded. SMAD4 is altered if that specimen has any
-    non-synonymous SMAD4 mutation, a homozygous deletion (copy-number value −2), or
-    a structural variant involving SMAD4. The model has exactly these terms, named
-    as follows: smad4_altered, 1 if SMAD4 is altered and 0 otherwise; oxaliplatin_if_smad4_intact,
-    1 if the regimen contained oxaliplatin and SMAD4 is not altered, otherwise 0;
-    and oxaliplatin_if_smad4_altered, 1 if the regimen contained oxaliplatin and SMAD4
-    is altered, otherwise 0. Report the hazard ratio, 95% CI, and p-value for each
-    term.'
+    after the diagnosis date) contained oxaliplatin or gemcitabine but not both and
+    was not a clinical-trial regimen, and whose first sequenced specimen of that cancer
+    (the specimen with the earliest sequencing report; if several share that date,
+    an alteration in any of them counts) has copy-number results, fit a Cox proportional
+    hazards model for overall survival from the start of that regimen, with risk-set
+    adjustment for delayed entry: each patient enters the risk set at the first sequencing
+    report for that cancer if it comes after the regimen start, and patients whose
+    first report comes on or after their death or last known alive date are excluded.
+    SMAD4 is altered if that specimen has any non-synonymous SMAD4 mutation, a homozygous
+    deletion (copy-number value −2), or a structural variant involving SMAD4. The
+    model has exactly these terms, named as follows: smad4_altered, 1 if SMAD4 is
+    altered and 0 otherwise; oxaliplatin_if_smad4_intact, 1 if the regimen contained
+    oxaliplatin and SMAD4 is not altered, otherwise 0; and oxaliplatin_if_smad4_altered,
+    1 if the regimen contained oxaliplatin and SMAD4 is altered, otherwise 0. Report
+    the hazard ratio, 95% CI, and p-value for each term.'
 - id: panc_1.2-Q4dd86a68
   category: 7
   text: Among patients with pancreatic cancer that was Stage I or II at diagnosis
@@ -234,8 +233,8 @@ questions:
   text: Among patients with pancreatic cancer, what is the probability, with 95% CI,
     of starting a regimen containing gemcitabine for that cancer within 2 years after
     diagnosis (from the diagnosis date through day 730), accounting for patients whose
-    follow-up ended before 2 years? Count regimens given on a clinical trial by their
-    recorded drugs.
+    follow-up ended before 2 years? Assume any clinical-trial regimen did not contain
+    gemcitabine.
 - id: panc_1.2-Q66c1eccc
   category: 2
   text: What proportion of patients in the pancreatic cancer cohort were diagnosed
@@ -292,16 +291,17 @@ questions:
   text: Among patients with Stage IV pancreatic cancer at diagnosis whose first regimen
     for that cancer (the earliest-starting regimen for that cancer, started on or
     after the diagnosis date) contained either fluorouracil, irinotecan, and oxaliplatin,
-    or gemcitabine and nab-paclitaxel (other drugs allowed; regimens given on a clinical
-    trial count by their recorded drugs; liposomal irinotecan does not count as irinotecan),
-    what is the Cox proportional hazards ratio, with 95% CI, for time to next line
-    of therapy or death, comparing the fluorouracil-irinotecan-oxaliplatin group with
-    the gemcitabine-nab-paclitaxel group? Time runs from the start of the first regimen
-    to the start of the next line of therapy or death, whichever comes first; patients
-    with neither are censored at their last known alive date. The next line of therapy
-    is the first later regimen for that cancer that contains at least one drug not
-    in the first regimen; an investigational drug counts as a new drug unless the
-    first regimen also contained one. Do not adjust for delayed entry.
+    or gemcitabine and nab-paclitaxel (other drugs allowed; liposomal irinotecan does
+    not count as irinotecan), excluding patients whose first regimen was a clinical-trial
+    regimen, what is the Cox proportional hazards ratio, with 95% CI, for time to
+    next line of therapy or death, comparing the fluorouracil-irinotecan-oxaliplatin
+    group with the gemcitabine-nab-paclitaxel group? Time runs from the start of the
+    first regimen to the start of the next line of therapy or death, whichever comes
+    first; patients with neither are censored at their last known alive date. The
+    next line of therapy is the first later regimen for that cancer that contains
+    at least one drug not in the first regimen; an investigational drug counts as
+    a new drug unless the first regimen also contained one. Do not adjust for delayed
+    entry.
 - id: panc_1.2-Q9ca4f452
   category: 7
   text: Among patients with metastatic pancreatic cancer (Stage IV at diagnosis, or
@@ -320,7 +320,7 @@ questions:
     what is the hazard ratio (95% CI) for overall survival from the start of that
     regimen comparing these two regimens, using a univariable Cox model, with risk-set
     adjustment for delayed cohort entry (left-truncating at NGS testing date), excluding
-    clinical-trial regimens?
+    patients whose first regimen after resection was a clinical-trial regimen?
 - id: panc_1.2-Qbc99983f
   category: 5
   text: Among patients with pancreatic cancer that was Stage IV at diagnosis whose
@@ -335,8 +335,8 @@ questions:
   text: Among patients with Stage IV pancreatic cancer at diagnosis whose first regimen
     for that cancer (the earliest-starting regimen for that cancer, started on or
     after the diagnosis date) contained fluorouracil, irinotecan, and oxaliplatin
-    (other drugs allowed; regimens given on a clinical trial count by their recorded
-    drugs; liposomal irinotecan does not count as irinotecan), what is the Kaplan-Meier
+    (other drugs allowed; liposomal irinotecan does not count as irinotecan), excluding
+    patients whose first regimen was a clinical-trial regimen, what is the Kaplan-Meier
     median imaging-based progression-free survival in months (30.4375 days), with
     95% CI, from the start of that regimen? An event is the first imaging report dated
     after the regimen start whose radiologist's overall assessment of the cancer is

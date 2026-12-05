@@ -1,5 +1,5 @@
 cohort: prostate_1.2
-generated_at: '2026-12-04T20:48:11.018528Z'
+generated_at: '2026-12-05T12:14:19.940311Z'
 model: harder analyze pass (drafted by claude-opus-5-5, approved by the PI one at
   a time)
 schema_version: '2'
@@ -19,8 +19,10 @@ questions:
     inhibitor (abiraterone, enzalutamide, apalutamide, or darolutamide) for that cancer
     and later started a different one of these drugs, what is the Kaplan-Meier median
     time to discontinuation of the second drug, in months (30.4375 days), with 95%
-    CI? The first drug is the earliest-starting of these four; the second is the first
-    later-starting drug among them that is a different drug from the first. Time runs
+    CI, without adjustment for delayed entry? The first drug is the earliest-starting
+    of these four; the second is the first later-starting drug among them that is
+    a different drug from the first. Exclude patients who had any clinical-trial regimen
+    for that cancer that started on or before the second drug's start date. Time runs
     from the start of the second drug to its recorded discontinuation, or to death
     if no discontinuation is recorded; patients with neither are censored at the drug's
     last recorded administration. Use each drug's own start, discontinuation, and
@@ -49,13 +51,14 @@ questions:
     drug (carboplatin, cisplatin, or oxaliplatin) for that cancer from the index date
     through day 365 after it, including a platinum drug started on the index date
     itself: the outcome is 1 if one was started in that period and 0 otherwise. Use
-    each drug''s own start date, and count regimens given on a clinical trial by their
-    recorded drugs. The model has exactly one term, named avpc_signature: 1 if at
-    least two of TP53, RB1, and PTEN are altered, and 0 otherwise, where a gene is
-    altered if any specimen collected on or before the index date that meets the conditions
-    above has a non-synonymous mutation, a homozygous deletion (copy-number value
-    −2), or a structural variant involving that gene. Report the odds ratio, 95% CI,
-    and p-value for the term.'
+    each drug''s own start date. Exclude patients who had a clinical-trial regimen
+    for that cancer that started on or before the index date, and assume any later
+    clinical-trial regimen did not contain a platinum drug. The model has exactly
+    one term, named avpc_signature: 1 if at least two of TP53, RB1, and PTEN are altered,
+    and 0 otherwise, where a gene is altered if any specimen collected on or before
+    the index date that meets the conditions above has a non-synonymous mutation,
+    a homozygous deletion (copy-number value −2), or a structural variant involving
+    that gene. Report the odds ratio, 95% CI, and p-value for the term.'
 - id: prostate_1.2-Hf4eb2c93
   category: 1
   text: Among patients with prostate cancer whose medical oncologist's assessment
@@ -69,6 +72,8 @@ questions:
     leuprolide, goserelin, triptorelin, or degarelix) and who have at least one sequenced
     specimen of that cancer collected after that start, consider the earliest-collected
     such specimen; if several were collected on that date, an alteration in any of
-    them counts. Exclude patients whose earliest such specimen lacks copy-number results
-    or was tested on a panel not covering AR. What proportion, with 95% Wilson CI,
-    have an AR amplification (copy-number value 2) on that specimen?
+    them counts. Exclude patients who had a clinical-trial regimen for that cancer
+    that started on or before the start of androgen deprivation therapy, and patients
+    whose earliest such specimen lacks copy-number results or was tested on a panel
+    not covering AR. What proportion, with 95% Wilson CI, have an AR amplification
+    (copy-number value 2) on that specimen?

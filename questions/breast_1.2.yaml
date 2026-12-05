@@ -1,5 +1,5 @@
 cohort: breast_1.2
-generated_at: '2026-12-02T15:44:58.187430Z'
+generated_at: '2026-12-05T12:14:19.390630Z'
 model: claude-opus-4-8@vertex
 schema_version: '2'
 questions:
@@ -194,7 +194,8 @@ questions:
     pertuzumab versus regimens without it) on PFS-I from regimen start? Report the
     p-value for the pertuzumab × ERBB2-amplification interaction term in a Cox model
     with both main effects, with risk-set adjustment for delayed cohort entry (left-truncating
-    at NGS testing date), excluding clinical-trial regimens.
+    at NGS testing date), excluding patients whose first regimen on or after the onset
+    of metastatic disease was a clinical-trial regimen.
 - id: breast_1.2-Q3b4023fc
   category: 1
   text: How many patients in the breast cancer cohort were younger than 40 at diagnosis
@@ -227,7 +228,8 @@ questions:
     adding a CDK4/6 inhibitor (palbociclib, ribociclib, or abemaciclib) on PFS-I from
     regimen start? Report the p-value for the CDK4/6-inhibitor × PIK3CA interaction
     term in a Cox model with both main effects, with risk-set adjustment for delayed
-    cohort entry (left-truncating at NGS testing date), excluding clinical-trial regimens.
+    cohort entry (left-truncating at NGS testing date), excluding patients whose first
+    regimen on or after the onset of metastatic disease was a clinical-trial regimen.
 - id: breast_1.2-Q56286dd2
   category: 5
   text: Among patients with breast cancer that was Stage IV, HR-positive, and HER2-negative
@@ -377,7 +379,8 @@ questions:
     with a PIK3CA-mutant tumor and patients with a PIK3CA-wild-type tumor on the first
     sequencing report, restricted to patients whose first sequencing panel covered
     PIK3CA, with risk-set adjustment for delayed cohort entry (left-truncating at
-    NGS testing date), excluding clinical-trial regimens?
+    NGS testing date), excluding patients whose first regimen on or after the onset
+    of metastatic disease was a clinical-trial regimen?
 - id: breast_1.2-Qf5fdd296
   category: 4
   text: Among patients with metastatic breast cancer (Stage IV at diagnosis, or a

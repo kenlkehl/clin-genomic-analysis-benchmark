@@ -1,5 +1,5 @@
 cohort: prostate_1.2
-generated_at: '2026-12-04T20:48:10.322894Z'
+generated_at: '2026-12-05T12:14:19.390630Z'
 model: claude-opus-4-8@vertex
 schema_version: '2'
 questions:
@@ -30,8 +30,10 @@ questions:
     inhibitor (abiraterone, enzalutamide, apalutamide, or darolutamide) for that cancer
     and later started a different one of these drugs, what is the Kaplan-Meier median
     time to discontinuation of the second drug, in months (30.4375 days), with 95%
-    CI? The first drug is the earliest-starting of these four; the second is the first
-    later-starting drug among them that is a different drug from the first. Time runs
+    CI, without adjustment for delayed entry? The first drug is the earliest-starting
+    of these four; the second is the first later-starting drug among them that is
+    a different drug from the first. Exclude patients who had any clinical-trial regimen
+    for that cancer that started on or before the second drug's start date. Time runs
     from the start of the second drug to its recorded discontinuation, or to death
     if no discontinuation is recorded; patients with neither are censored at the drug's
     last recorded administration. Use each drug's own start, discontinuation, and
@@ -47,8 +49,9 @@ questions:
   text: Among patients with Stage IV prostate cancer at diagnosis who started androgen
     deprivation therapy for that cancer (an LHRH agonist or antagonist, as recorded),
     what proportion, with 95% Wilson CI, received treatment intensification with their
-    initial androgen deprivation therapy? Count regimens given on a clinical trial
-    by their recorded drugs.
+    initial androgen deprivation therapy? Exclude patients who had a clinical-trial
+    regimen for that cancer that started on or before the start of androgen deprivation,
+    and do not count a later clinical-trial regimen as intensification.
 - id: prostate_1.2-Q8e4139df
   category: 2
   text: Among patients in the prostate cancer cohort, how many had ISUP grade group
@@ -131,9 +134,11 @@ questions:
     leuprolide, goserelin, triptorelin, or degarelix) and who have at least one sequenced
     specimen of that cancer collected after that start, consider the earliest-collected
     such specimen; if several were collected on that date, an alteration in any of
-    them counts. Exclude patients whose earliest such specimen lacks copy-number results
-    or was tested on a panel not covering AR. What proportion, with 95% Wilson CI,
-    have an AR amplification (copy-number value 2) on that specimen?
+    them counts. Exclude patients who had a clinical-trial regimen for that cancer
+    that started on or before the start of androgen deprivation therapy, and patients
+    whose earliest such specimen lacks copy-number results or was tested on a panel
+    not covering AR. What proportion, with 95% Wilson CI, have an AR amplification
+    (copy-number value 2) on that specimen?
 - id: prostate_1.2-Q0358d0d9
   category: 6
   text: Among patients in the prostate cancer cohort whose cancer became advanced
@@ -152,7 +157,8 @@ questions:
     is the median duration of the first regimen started on or after that documented
     date, measured from the regimen's start to its end date or death, whichever comes
     first, in months with 95% CI, with risk-set adjustment for delayed cohort entry
-    (left-truncating at NGS testing date), excluding clinical-trial regimens?
+    (left-truncating at NGS testing date), excluding patients whose first regimen
+    on or after that documented date was a clinical-trial regimen?
 - id: prostate_1.2-Q1c301ed6
   category: 6
   text: Among patients with metastatic prostate cancer (Stage IV at diagnosis, or
@@ -169,7 +175,8 @@ questions:
     each patient's first regimen containing docetaxel, what is the median time from
     the start of that regimen to PSA progression or death, in months with 95% CI,
     censoring at the last known alive date, with risk-set adjustment for delayed cohort
-    entry (left-truncating at NGS testing date), excluding clinical-trial regimens?
+    entry (left-truncating at NGS testing date)? Assume any clinical-trial regimen
+    did not contain docetaxel.
 - id: prostate_1.2-Q3e2b4eb4
   category: 5
   text: Among patients whose prostate cancer was Stage IV at diagnosis and later became
@@ -177,8 +184,8 @@ questions:
     who had previously received a docetaxel-containing regimen, what is the median
     PFS-I from the start of their first abiraterone-containing regimen started on
     or after the documented castration-resistance date, in months with 95% CI, with
-    risk-set adjustment for delayed cohort entry (left-truncating at NGS testing date),
-    excluding clinical-trial regimens?
+    risk-set adjustment for delayed cohort entry (left-truncating at NGS testing date)?
+    Assume any clinical-trial regimen did not contain docetaxel or abiraterone.
 - id: prostate_1.2-Q714edb70
   category: 1
   text: Among patients diagnosed with prostate cancer before age 55, what is the most
@@ -194,7 +201,7 @@ questions:
     term in a Cox model with both main effects, adjusted for visceral metastasis at
     regimen start (patients with none recorded counted as without), with risk-set
     adjustment for delayed cohort entry (left-truncating at NGS testing date), excluding
-    clinical-trial regimens.
+    patients whose first regimen on or after that date was a clinical-trial regimen.
 - id: prostate_1.2-Qa334cdaf
   category: 7
   text: Among patients whose prostate cancer was locally advanced at diagnosis and
@@ -222,13 +229,14 @@ questions:
     drug (carboplatin, cisplatin, or oxaliplatin) for that cancer from the index date
     through day 365 after it, including a platinum drug started on the index date
     itself: the outcome is 1 if one was started in that period and 0 otherwise. Use
-    each drug''s own start date, and count regimens given on a clinical trial by their
-    recorded drugs. The model has exactly one term, named avpc_signature: 1 if at
-    least two of TP53, RB1, and PTEN are altered, and 0 otherwise, where a gene is
-    altered if any specimen collected on or before the index date that meets the conditions
-    above has a non-synonymous mutation, a homozygous deletion (copy-number value
-    −2), or a structural variant involving that gene. Report the odds ratio, 95% CI,
-    and p-value for the term.'
+    each drug''s own start date. Exclude patients who had a clinical-trial regimen
+    for that cancer that started on or before the index date, and assume any later
+    clinical-trial regimen did not contain a platinum drug. The model has exactly
+    one term, named avpc_signature: 1 if at least two of TP53, RB1, and PTEN are altered,
+    and 0 otherwise, where a gene is altered if any specimen collected on or before
+    the index date that meets the conditions above has a non-synonymous mutation,
+    a homozygous deletion (copy-number value −2), or a structural variant involving
+    that gene. Report the odds ratio, 95% CI, and p-value for the term.'
 - id: prostate_1.2-Qd76d75ea
   category: 7
   text: Among patients with prostate cancer, considering each patient's first regimen
@@ -254,7 +262,8 @@ questions:
     from regimen start, with both main effects and adjusted for PSA doubling time
     before regimen start (under 3 months versus 3 months or longer; patients without
     a calculable value excluded), with risk-set adjustment for delayed cohort entry
-    (left-truncating at NGS testing date), excluding clinical-trial regimens?
+    (left-truncating at NGS testing date), excluding patients whose first regimen
+    on or after that date was a clinical-trial regimen?
 - id: prostate_1.2-Qf17acd7c
   category: 8
   text: Among patients with Stage IV prostate cancer at diagnosis who received a first

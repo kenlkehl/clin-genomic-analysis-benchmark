@@ -1,5 +1,5 @@
 cohort: crc_2.0_public
-generated_at: '2026-12-02T15:44:58.187430Z'
+generated_at: '2026-12-05T12:14:19.390630Z'
 model: claude-opus-4-8@vertex
 schema_version: '2'
 questions:
@@ -144,13 +144,13 @@ questions:
     of oxaliplatin with fluorouracil or capecitabine, with or without bevacizumab
     and with or without leucovorin, and no other drugs, excluding patients whose first
     regimen was a clinical-trial regimen, what is the median time to oxaliplatin discontinuation
-    in months (30.4375 days), with 95% CI? Time runs from oxaliplatin's first administration
-    in that regimen to the end date of oxaliplatin if the data source records it as
-    discontinued, or to death if that comes first without a recorded discontinuation.
-    Patients alive and not recorded as having discontinued oxaliplatin are censored
-    at their last known oxaliplatin administration. (Include the full colorectal cancer
-    cohort — colon primaries, rectal/rectosigmoid primaries, and unspecified colorectal
-    primaries.)
+    in months (30.4375 days), with 95% CI, without adjustment for delayed entry? Time
+    runs from oxaliplatin's first administration in that regimen to the end date of
+    oxaliplatin if the data source records it as discontinued, or to death if that
+    comes first without a recorded discontinuation. Patients alive and not recorded
+    as having discontinued oxaliplatin are censored at their last known oxaliplatin
+    administration. (Include the full colorectal cancer cohort — colon primaries,
+    rectal/rectosigmoid primaries, and unspecified colorectal primaries.)
 - id: crc_2.0_public-Q36e76d7b
   category: 1
   text: 'Among patients in the colorectal cancer cohort who died, what proportion
