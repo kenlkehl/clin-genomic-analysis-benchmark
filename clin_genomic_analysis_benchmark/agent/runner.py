@@ -12,7 +12,7 @@ import logging
 import shlex
 import subprocess
 import time
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional
@@ -32,6 +32,8 @@ class AgentAttempt:
     duration_seconds: float
     failure_reason: Optional[str]
     schema_errors: list[str]
+    # ``<cli> --version`` read just before this attempt; None when not probed.
+    agent_cli_version: Optional[str] = None
 
 
 @dataclass
@@ -60,8 +62,12 @@ def invoke(
     max_attempts: int = 3,
     retry_base_seconds: float = 5.0,
     agent_env: Optional[Mapping[str, str]] = None,
+    cli_version_probe: Optional[Callable[[], Optional[str]]] = None,
 ) -> AgentInvocation:
-    """Run one question against the agent CLI, retrying failures."""
+    """Run one question against the agent CLI, retrying failures.
+
+    ``cli_version_probe`` is called before every attempt and its answer is
+    recorded on that attempt."""
     if max_attempts < 1:
         raise ValueError("max_attempts must be >= 1")
     if retry_base_seconds < 0:
@@ -101,6 +107,7 @@ def invoke(
         if result_path.exists():
             result_path.unlink()
 
+        cli_version = cli_version_probe() if cli_version_probe is not None else None
         attempt_start = time.monotonic()
         timed_out = False
         try:
@@ -161,10 +168,12 @@ def invoke(
             duration_seconds=attempt_duration,
             failure_reason=failure_reason,
             schema_errors=schema_errors,
+            agent_cli_version=cli_version,
         ))
         log_sections.append(
             f"=== ATTEMPT {attempt_number}/{max_attempts} ===\n"
-            f"Result: {'success' if success else failure_reason}\n\n"
+            + (f"Agent CLI: {cli_version or 'unknown'}\n" if cli_version_probe is not None else "")
+            + f"Result: {'success' if success else failure_reason}\n\n"
             f"=== STDOUT ===\n{stdout}\n\n=== STDERR ===\n{stderr}\n"
         )
         if success:

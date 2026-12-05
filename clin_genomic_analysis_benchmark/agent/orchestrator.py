@@ -32,6 +32,7 @@ from ..instructions import rulebook_provenance
 from ..questions import io as q_io
 from ..questions.schema import PublicQuestion
 from ..utils.jsonio import atomic_write_json
+from .agent_cli import AgentCli, resolve_agent_cli, summarize_agent_cli
 from .contract import CONTRACT_VERSION
 from .isolation import (
     audit_agent_artifacts,
@@ -1073,7 +1074,10 @@ def _run_one_question(*, agent_cmd: str, q: PublicQuestion, cohort: Cohort, run_
                       agent_max_attempts: int,
                       agent_retry_base_seconds: float,
                       agent_env: Optional[Mapping[str, str]] = None,
-                      timeout_config: Optional[TimeoutConfig] = None) -> QuestionRun:
+                      timeout_config: Optional[TimeoutConfig] = None,
+                      agent_cli: Optional[AgentCli] = None) -> QuestionRun:
+    """Run one question. ``agent_cli``, when given, is the run's pinned CLI: every
+    attempt launches that executable and records its version."""
     from ..cohorts import find_data_dictionary
     qdir = _per_question_dir(run_dir, cohort.name, q.id)
     qdir.mkdir(parents=True, exist_ok=True)
@@ -1096,7 +1100,9 @@ def _run_one_question(*, agent_cmd: str, q: PublicQuestion, cohort: Cohort, run_
             timeout_s=timeouts.analyze,
             max_attempts=agent_max_attempts,
             retry_base_seconds=agent_retry_base_seconds,
-            agent_env=agent_env,
+            agent_env=(agent_cli.environment(os.environ if agent_env is None else agent_env)
+                       if agent_cli is not None else agent_env),
+            cli_version_probe=agent_cli.version if agent_cli is not None else None,
         )
         qrun.analyze = _serialise(inv)
     except Exception as exc:
@@ -1135,6 +1141,9 @@ def run_analyze(
     timeout_config = _timeout_config_for_adapter(adapter_name)
     sandbox = sandbox_backend_provenance()
     preflight = run_isolation_preflight()
+    agent_cli, agent_cli_start = resolve_agent_cli(adapter_name)
+    if agent_cli_start and agent_cli_start.get("error"):
+        logger.warning("Agent CLI: %s", agent_cli_start["error"])
     if agent_max_attempts < 1:
         raise click_exception("agent_max_attempts must be >= 1")
     if agent_retry_base_seconds < 0:
@@ -1183,6 +1192,7 @@ def run_analyze(
                 agent_max_attempts=agent_max_attempts,
                 agent_retry_base_seconds=agent_retry_base_seconds,
                 timeout_config=timeout_config,
+                agent_cli=agent_cli,
             ))
     else:
         with ThreadPoolExecutor(max_workers=max_parallel) as pool:
@@ -1190,7 +1200,8 @@ def run_analyze(
                                    run_dir=run_dir,
                                    agent_max_attempts=agent_max_attempts,
                                    agent_retry_base_seconds=agent_retry_base_seconds,
-                                   timeout_config=timeout_config)
+                                   timeout_config=timeout_config,
+                                   agent_cli=agent_cli)
                        for c, q in work]
             for fut in as_completed(futures):
                 runs.append(fut.result())
@@ -1202,6 +1213,13 @@ def run_analyze(
         "passed": not postflight_findings,
         "forbidden_marker_findings": postflight_findings,
     }
+    agent_provenance = _agent_provenance(agent_cmd)
+    cli_summary = summarize_agent_cli(agent_cli_start, [asdict(r) for r in runs])
+    if cli_summary is not None:
+        agent_provenance["agent_cli"] = cli_summary
+        if not cli_summary["consistent"]:
+            logger.warning("Agent CLI version was not the same for every attempt: %s",
+                           cli_summary["attempts_by_version"])
     integrity = {
         "status": "valid" if postflight["passed"] else "quarantined",
         "adapter": adapter_name,
@@ -1221,7 +1239,7 @@ def run_analyze(
         cohorts=[c.name for c in run_cohorts],
         n_questions=n_total,
         n_completed=sum(1 for r in runs if r.error is None),
-        agent_provenance=_agent_provenance(agent_cmd),
+        agent_provenance=agent_provenance,
         rulebook=rulebook_provenance(TASK),
         integrity=integrity,
         settings={

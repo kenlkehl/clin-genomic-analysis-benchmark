@@ -28,6 +28,7 @@ from ..questions import io as q_io
 from ..questions.schema import PublicQuestion
 from ..scoring.driver import score_run
 from ..utils.jsonio import atomic_write_json
+from .agent_cli import resolve_agent_cli, summarize_agent_cli
 from .orchestrator import (
     QuestionRun,
     _SAFE_AGENT_ENV_VARS,
@@ -564,6 +565,8 @@ def retry_failed_run(
             for field, values in mismatches.items()
         )
         raise ValueError(f"Retry agent provenance does not match source run ({details})")
+    # A different CLI build does not block a repair; it is recorded below.
+    agent_cli, agent_cli_start = resolve_agent_cli(adapter_name, repair_env)
 
     repaired_id = output_run_id or _new_run_id(str(manifest.get("run_id") or source_dir.name))
     _validate_output_run_id(repaired_id)
@@ -603,6 +606,7 @@ def retry_failed_run(
             agent_retry_base_seconds=agent_retry_base_seconds,
             agent_env=repair_env,
             timeout_config=timeout_config,
+            agent_cli=agent_cli,
         )
         return target, replacement
 
@@ -661,6 +665,8 @@ def retry_failed_run(
         "agent_cmd": effective_agent_cmd,
         "agent_provenance": retry_provenance,
         "provenance_mismatches": mismatches,
+        "agent_cli": summarize_agent_cli(
+            agent_cli_start, [asdict(replacement) for _, replacement in outcomes]),
         "selection_policy": "score_relevant_technical_failures_v1",
         "retry_settings": {
             "max_attempts": agent_max_attempts,
@@ -675,6 +681,16 @@ def retry_failed_run(
         "failed_retries": len(targets) - successful_merges,
         "artifacts": str(attempt_root.relative_to(repaired_dir)),
     }
+    source_cli = original_provenance.get("agent_cli")
+    retry_cli = repair_record["agent_cli"]
+    if source_cli and retry_cli and source_cli.get("version") != retry_cli.get("version"):
+        repair_record["agent_cli_changed"] = {
+            "original": source_cli.get("version"), "retry": retry_cli.get("version")}
+    # Summarise the versions behind the merged runs.json, keeping the source
+    # run's start check when it has one.
+    merged_cli = summarize_agent_cli(source_cli or agent_cli_start, runs)
+    if merged_cli is not None:
+        manifest.setdefault("agent_provenance", {})["agent_cli"] = merged_cli
     manifest["run_id"] = repaired_id
     manifest["ended_at"] = ended_at
     manifest["n_completed"] = sum(1 for qrun in runs if not qrun.get("error"))

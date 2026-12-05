@@ -286,6 +286,18 @@ appears at the top of generated scorecards. An assess run's manifest records
 base URL) and the SHA-256 of the rulebook files its prompt was built from. API
 keys and credential paths are never included.
 
+The harness also pins the agent CLI (Claude Code, Codex, OpenCode or Antigravity)
+for the whole analyze run. It resolves the adapter's `CLAUDE_BIN`, `CODEX_BIN`,
+`OPENCODE_BIN` or `AGY_BIN` (or the command on `PATH`) once, to an absolute path,
+and hands that path to every attempt. A reinstall that briefly removes the usual
+`PATH` entry then fails the attempt instead of silently running an older copy
+further down `PATH`. It reads `<cli> --version` at the start and again before every
+attempt. It records the version on each attempt in `runs.json` and summarises it
+in `agent_provenance.agent_cli`: `version` is set only when every attempt used the
+same build. The scorecard's "Agent CLI" line flags a run that mixed builds. A
+repair records a changed build (`agent_cli_changed` in its history entry) but
+does not refuse it.
+
 `generate-questions` and `compute-gold` build a bank and its gold answers with an LLM. They are how the bank started, but it is now curated by hand in the workbook, so day to day you want `sync_yaml_from_review.py` instead.
 
 ## Writing an agent

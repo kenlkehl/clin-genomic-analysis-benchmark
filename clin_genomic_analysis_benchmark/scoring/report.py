@@ -70,7 +70,25 @@ def provenance_lines(provenance: dict, task: str) -> list[str]:
         lines.append(f"- **Effort**: `{provenance['effort_level']}`")
     else:
         lines.append("- **Effort**: model default (not pinned)")
+    if task == "analyze":
+        lines.append(f"- **Agent CLI**: {agent_cli_text(provenance)}")
     return lines
+
+
+def agent_cli_text(provenance: dict) -> str:
+    """One-line description of the agent CLI build(s) an analyze run used."""
+    cli = provenance.get("agent_cli")
+    if not cli:
+        return "not recorded (run predates CLI version recording)"
+    name = cli.get("cli") or "?"
+    if cli.get("consistent"):
+        return f"`{name}` `{cli.get('version')}` (every attempt)"
+    if not cli.get("pinned"):
+        return f"`{name}`, version unknown ({cli.get('error') or 'not pinned'})"
+    counts = cli.get("attempts_by_version") or {}
+    seen = ", ".join(f"`{version}` ({n} attempts)" for version, n in counts.items())
+    return (f"`{name}`, NOT THE SAME BUILD THROUGHOUT: started at "
+            f"`{cli.get('version_at_start') or 'unknown'}`; {seen or 'no attempts'}")
 
 
 def _header(lines: list[str], card: Scorecard) -> None:

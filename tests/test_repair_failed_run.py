@@ -531,3 +531,65 @@ def test_repair_restores_vertex_gemma_settings(monkeypatch):
     assert restored["VERTEX_GEMMA_PROJECT_ID"] == "benchmark-project"
     assert restored["VERTEX_GEMMA_LOCATION"] == "global"
     assert "CODEX_REASONING_EFFORT" not in restored
+
+
+def test_repair_records_a_changed_agent_cli_without_refusing(tmp_path, monkeypatch):
+    from clin_genomic_analysis_benchmark.agent.agent_cli import AgentCli
+
+    source = tmp_path / "runs" / "agent" / "source-run"
+    source.mkdir(parents=True)
+    old = "2.1.337 (Claude Code)"
+    new = "2.1.400 (Claude Code)"
+    manifest = {
+        "task": "analyze", "agent_cmd": "fake-agent", "agent_name": "agent",
+        "run_id": "source-run", "cohorts": ["c"], "n_questions": 2, "n_completed": 2,
+        "agent_provenance": {"agent_cli": {
+            "cli": "claude_code", "executable_source": "PATH", "pinned": True,
+            "version_at_start": old, "attempts_by_version": {old: 2},
+            "consistent": True, "version": old}},
+        "integrity": {"status": "valid"},
+        "settings": {"timeouts": {"analyze": 30}},
+    }
+    runs = [
+        {"question_id": "q-failed", "cohort": "c", "category": 1, "error": None,
+         "analyze": {**_invocation(success=False, reason="timeout"),
+                     "attempts": [{"agent_cli_version": old}]}},
+        {"question_id": "q-ok", "cohort": "c", "category": 1, "error": None,
+         "analyze": {**_invocation(success=True, result=_ANSWER),
+                     "attempts": [{"agent_cli_version": old}]}},
+    ]
+    (source / "manifest.json").write_text(json.dumps(manifest))
+    (source / "runs.json").write_text(json.dumps(runs))
+    _patch_repair_environment(
+        monkeypatch,
+        gold_questions=[SimpleNamespace(id=q, classification="unambiguous",
+                                        gold_answer={"value": 1}) for q in ("q-failed", "q-ok")],
+        public_questions=[SimpleNamespace(id=q, category=1, text=q) for q in ("q-failed", "q-ok")],
+    )
+    pinned = AgentCli(name="claude_code", bin_env="CLAUDE_BIN", executable="/opt/x/claude")
+    monkeypatch.setattr(repair, "resolve_agent_cli", lambda adapter, env: (pinned, {
+        "cli": "claude_code", "executable_source": "PATH", "pinned": True,
+        "version_at_start": new}))
+    seen = []
+
+    def fake_run_one_question(**kwargs):
+        seen.append(kwargs["agent_cli"])
+        return QuestionRun(question_id="q-failed", cohort="c", category=1, analyze={
+            **_invocation(success=True, result=_ANSWER),
+            "attempts": [{"agent_cli_version": new}]})
+
+    monkeypatch.setattr(repair, "_run_one_question", fake_run_one_question)
+    monkeypatch.setattr(repair, "score_run", lambda **kwargs: kwargs["run_path"])
+
+    repair.retry_failed_run(run_path=source, output_run_id="repaired-run", max_parallel=1,
+                            agent_max_attempts=1, agent_retry_base_seconds=0)
+
+    assert seen == [pinned]
+    repaired = json.loads((source.parent / "repaired-run" / "manifest.json").read_text())
+    history = repaired["repair_history"][-1]
+    assert history["agent_cli"]["version"] == new
+    assert history["agent_cli_changed"] == {"original": old, "retry": new}
+    merged = repaired["agent_provenance"]["agent_cli"]
+    assert merged["version_at_start"] == old
+    assert merged["attempts_by_version"] == {old: 1, new: 1}
+    assert merged["consistent"] is False and merged["version"] is None

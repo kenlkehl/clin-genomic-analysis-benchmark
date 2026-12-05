@@ -26,7 +26,7 @@ from ..config import RUNS_DIR
 from ..instructions import CONVENTIONS_PATH
 from ..utils.jsonio import atomic_write_text
 from .driver import load_scoring_config, resolve_run_dir
-from .report import SCORER, pct
+from .report import SCORER, agent_cli_text, pct
 
 SUBTASKS = ("assess", "analyze")
 DEFAULT_SUBTASK_WEIGHTS: dict[str, float] = {"assess": 0.5, "analyze": 0.5}
@@ -173,6 +173,7 @@ def _markdown(card: dict[str, Any]) -> str:
         f"- **SCORE: {pct(card['overall']['score'])}** — weighted mean of the two tasks",
         f"- **Assess run**: `{a['run']}` (model `{a['provenance'].get('model', '?')}`)",
         f"- **Analyze run**: `{b['run']}` (model `{b['provenance'].get('model', '?')}`)",
+        f"- **Analyze agent CLI**: {agent_cli_text(b['provenance'])}",
         f"- **Analyze question bank**: `{card.get('analyze_bank', 'shared')}`",
     ]
     if card["mismatches_allowed"]:
