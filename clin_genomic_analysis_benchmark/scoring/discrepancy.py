@@ -160,6 +160,27 @@ def score_categorical(agent: dict, gold: dict) -> DiscrepancyResult:
                              f"agent={agent.get('value')!r} {'==' if band == Band.ACCURATE else '!='} gold={gold.get('value')!r}")
 
 
+_QUOTE_NOTE = "; surrounding quotes removed from the answer's labels before matching"
+
+
+def _strip_label_quotes(labels: dict) -> tuple[dict, bool]:
+    """Remove one pair of surrounding double quotes from each label.
+
+    An answer typed by hand as JSON inside a string (Antigravity's finish tool)
+    can carry them: ``"\\"Grade group 1\\""``. Returns the labels and whether any
+    changed; nothing changes if stripping would merge two labels."""
+    out: dict = {}
+    changed = False
+    for key, value in labels.items():
+        bare = (key[1:-1] if isinstance(key, str) and len(key) >= 2
+                and key[0] == key[-1] == '"' else key)
+        if bare in out:
+            return labels, False
+        changed = changed or bare != key
+        out[bare] = value
+    return out, changed
+
+
 def score_categorical_distribution(agent: dict, gold: dict, *, mode: str = "relative",
                                    accurate_threshold: float = _ACC_THRESH,
                                    minor_threshold: float = _MIN_THRESH) -> DiscrepancyResult:
@@ -169,18 +190,22 @@ def score_categorical_distribution(agent: dict, gold: dict, *, mode: str = "rela
     agent cannot hide a wrong small-category estimate behind correct big ones.
     Agent and gold must have identical category key sets; missing or extra keys
     are MAJOR. Per-category comparison uses the same `relative` (default) or
-    `absolute_pp` mode as `score_proportion`.
+    `absolute_pp` mode as `score_proportion`. One pair of surrounding double
+    quotes on an agent label is removed first (noted in the explanation).
     """
     a_dist = agent.get("proportions_by_category")
     g_dist = gold.get("proportions_by_category")
     if not isinstance(a_dist, dict) or not isinstance(g_dist, dict) or not a_dist or not g_dist:
         return DiscrepancyResult(Band.MAJOR, 0, "missing_distribution", None,
                                  f"missing proportions_by_category (agent={a_dist!r}, gold={g_dist!r})")
+    a_dist, unquoted = _strip_label_quotes(a_dist)
+    note = _QUOTE_NOTE if unquoted else ""
     if set(a_dist.keys()) != set(g_dist.keys()):
         only_a = set(a_dist) - set(g_dist)
         only_g = set(g_dist) - set(a_dist)
         return DiscrepancyResult(Band.MAJOR, 0, "category_key_mismatch", None,
-                                 f"category keys differ (agent_only={sorted(only_a)}, gold_only={sorted(only_g)})")
+                                 f"category keys differ (agent_only={sorted(only_a)}, "
+                                 f"gold_only={sorted(only_g)}){note}")
     worst_band = Band.ACCURATE
     worst_diff = 0.0
     worst_cat = None
@@ -203,7 +228,8 @@ def score_categorical_distribution(agent: dict, gold: dict, *, mode: str = "rela
     else:
         explanation = (f"worst category {worst_cat!r}: agent={a_dist[worst_cat]!r} "
                        f"gold={g_dist[worst_cat]!r} ({metric}={worst_diff:.3%})")
-    return DiscrepancyResult(worst_band, _POINTS[worst_band], metric, worst_diff, explanation)
+    return DiscrepancyResult(worst_band, _POINTS[worst_band], metric, worst_diff,
+                             explanation + note)
 
 
 def score_model_terms(agent: dict, gold: dict, *, accurate_threshold: float = _ACC_THRESH,
@@ -214,18 +240,21 @@ def score_model_terms(agent: dict, gold: dict, *, accurate_threshold: float = _A
     and the worst-fitting term sets the band, as for categorical distributions,
     so a wrongly derived covariate cannot hide behind correct terms. Agent and
     gold must name exactly the same terms; missing or extra terms are MAJOR.
+    One pair of surrounding double quotes on an agent term name is removed first.
     """
     a_terms = agent.get("terms")
     g_terms = gold.get("terms")
     if not isinstance(a_terms, dict) or not isinstance(g_terms, dict) or not a_terms or not g_terms:
         return DiscrepancyResult(Band.MAJOR, 0, "missing_terms", None,
                                  f"missing terms (agent={a_terms!r}, gold={g_terms!r})")
+    a_terms, unquoted = _strip_label_quotes(a_terms)
+    note = _QUOTE_NOTE if unquoted else ""
     if set(a_terms) != set(g_terms):
         only_a = set(a_terms) - set(g_terms)
         only_g = set(g_terms) - set(a_terms)
         return DiscrepancyResult(Band.MAJOR, 0, "term_key_mismatch", None,
                                  f"term names differ (agent_only={sorted(only_a)}, "
-                                 f"gold_only={sorted(only_g)})")
+                                 f"gold_only={sorted(only_g)}){note}")
     worst: Optional[tuple[str, DiscrepancyResult]] = None
     for name in g_terms:
         a_term = a_terms[name] if isinstance(a_terms[name], dict) else {}
@@ -237,7 +266,7 @@ def score_model_terms(agent: dict, gold: dict, *, accurate_threshold: float = _A
             worst = (name, sub)
     name, res = worst
     return DiscrepancyResult(res.band, res.points, "worst_term_" + res.metric, res.metric_value,
-                             f"worst term {name!r}: {res.explanation}")
+                             f"worst term {name!r}: {res.explanation}{note}")
 
 
 def _score_relative(a, g, accurate_threshold: float, minor_threshold: float) -> DiscrepancyResult:

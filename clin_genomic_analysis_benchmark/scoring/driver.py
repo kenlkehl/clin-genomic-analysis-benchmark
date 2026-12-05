@@ -98,6 +98,27 @@ def _score_assess_question(qrun: dict, gold_q) -> QuestionScore:
     return qs
 
 
+# A one-term model answered in the model-terms format is the same estimate as
+# the single ratio the gold expects (PI decision, 2026-12-05).
+_ONE_TERM_FORMAT = {"odds_ratio_with_ci": "logistic_model_terms",
+                    "hazard_ratio_with_ci": "cox_model_terms"}
+
+
+def _one_term_as_ratio(agent_result: dict, gold_atype: Optional[str]) -> Optional[dict]:
+    """The single ratio inside a one-term model-terms answer, or None."""
+    if _ONE_TERM_FORMAT.get(gold_atype or "") != agent_result.get("answer_type"):
+        return None
+    answer = agent_result.get("answer") or {}
+    terms = answer.get("terms")
+    if not isinstance(terms, dict) or len(terms) != 1:
+        return None
+    (term,) = terms.values()
+    if not isinstance(term, dict):
+        return None
+    counts = {key: answer[key] for key in ("n_total", "n_events") if key in answer}
+    return {**term, **counts}
+
+
 def _score_analyze_question(qrun: dict, gold_q, scoring_config: dict) -> QuestionScore:
     qid, cohort = qrun["question_id"], qrun["cohort"]
     qs = QuestionScore(question_id=qid, cohort=cohort, category=qrun["category"],
@@ -124,6 +145,13 @@ def _score_analyze_question(qrun: dict, gold_q, scoring_config: dict) -> Questio
             gold_answer=gold_answer, answer_type=gold_atype)
     elif not gold_atype:
         qs.failure_reason = "gold has no expected_answer_type"
+    elif agent_atype != gold_atype and (single := _one_term_as_ratio(agent_result, gold_atype)):
+        result = disc_mod.score_analysis(
+            agent_answer=single, gold_answer=gold_answer, answer_type=gold_atype,
+            options=_scoring_options(gold_atype, gold_q, scoring_config),
+        )
+        result.explanation += f"; a one-term {agent_atype} answer, scored as {gold_atype}"
+        qs.analysis = result
     elif agent_atype != gold_atype:
         qs.analysis = disc_mod.DiscrepancyResult(
             band=disc_mod.Band.MAJOR, points=0,

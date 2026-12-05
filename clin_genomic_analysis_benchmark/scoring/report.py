@@ -9,7 +9,7 @@ from typing import Any, Optional, Union
 from ..components import COMPONENT_IDS, COMPONENTS_BY_ID
 from .aggregator import AnalyzeAgg, AssessAgg, ExactMatchTally, QuestionScore
 
-SCORER = "deterministic-rules-v5"
+SCORER = "deterministic-rules-v6"
 
 # Short codes for the per-question table, e.g. "O+P" = outcome and analysis
 # plan need clarification.
@@ -333,6 +333,11 @@ def to_dict(card: Scorecard) -> dict[str, Any]:
         out["analyze_scoring"] = {
             "points": "2 accurate / 1 minor / 0 major or failed",
             "score": "points over 2 per gold-unambiguous question",
+            # Scorer v6 (2026-12-05): both noted in the question's explanation.
+            "label_quotes": "one pair of surrounding double quotes removed from "
+                            "category and term labels before matching",
+            "one_term_models": "a one-term model-terms answer is scored as the single "
+                               "odds or hazard ratio the gold expects",
         }
     return out
 
