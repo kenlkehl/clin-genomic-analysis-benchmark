@@ -67,6 +67,7 @@ _SUPPORTED_ADAPTER_DIRS = {
     "claude_code_vllm_gemma4",
     "codex_gpt",
     "codex_vllm_gemma4",
+    "codex_vllm_qwen",
     "codex_vertex_gemma4_26b",
     "codex_vertex_responses",
     "codex_qwen_3.6_35B_A3B_GGUF_Unsloth_q4bitxl",

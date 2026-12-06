@@ -39,6 +39,12 @@ from clin_genomic_analysis_benchmark.agent.isolation import (  # noqa: E402
 
 
 PROVIDER_NAME = "local_vllm_gemma4"
+PROVIDER_DISPLAY_NAME = "Local vLLM (Gemma 4 compatibility bridge)"
+# Values VLLM_REASONING_EFFORT may take; wrappers for other model families
+# (adapters/codex_vllm_qwen) replace this with what their server accepts.
+REASONING_EFFORTS = ("low", "medium", "high")
+# Extra Codex `-c` settings; wrappers add what their server needs.
+EXTRA_CODEX_CONFIG: tuple[str, ...] = ()
 DEFAULT_MODEL = "gemma4-31b"
 DEFAULT_BASE_URL = "http://camus.dfci.harvard.edu:8002/v1"
 DEFAULT_CONTEXT_WINDOW = 262_144
@@ -106,8 +112,9 @@ def _reasoning_effort() -> str | None:
     effort = os.environ.get("VLLM_REASONING_EFFORT", "").strip().lower()
     if not effort:
         return None
-    if effort not in {"low", "medium", "high"}:
-        raise RuntimeError("VLLM_REASONING_EFFORT must be 'low', 'medium', or 'high'")
+    if effort not in REASONING_EFFORTS:
+        raise RuntimeError(
+            "VLLM_REASONING_EFFORT must be one of: " + ", ".join(REASONING_EFFORTS))
     return effort
 
 
@@ -184,6 +191,8 @@ def _codex_call(*, prompt: str, question: dict, last_message_file: Path) -> str:
         "-c",
         f"model_context_window={_context_window()}",
     ]
+    for setting in EXTRA_CODEX_CONFIG:
+        cmd += ["-c", setting]
 
     last_error = ""
     for attempt in range(1, max_attempts + 1):
@@ -196,9 +205,7 @@ def _codex_call(*, prompt: str, question: dict, last_message_file: Path) -> str:
         )
         with VLLMResponsesBridge(config, audit_path=audit_path) as bridge:
             attempt_cmd = [*cmd]
-            attempt_cmd += _provider_override(
-                "name", "Local vLLM (Gemma 4 compatibility bridge)"
-            )
+            attempt_cmd += _provider_override("name", PROVIDER_DISPLAY_NAME)
             attempt_cmd += _provider_override("base_url", bridge.base_url)
             attempt_cmd += _provider_override("env_key", BRIDGE_TOKEN_ENV)
             attempt_cmd += _provider_override("wire_api", "responses")

@@ -318,28 +318,44 @@ def _vertex_gemma_provenance(
     }
 
 
+# Codex adapters for a vLLM server: (provider, default model, default URL,
+# default context window, how tool calls reach Codex, Codex's hosted web search).
+_CODEX_VLLM_ADAPTERS = {
+    "codex_vllm_gemma4": ("local_vllm_gemma4", "gemma4-31b",
+                          "http://camus.dfci.harvard.edu:8002/v1", 262_144,
+                          "trusted_local_gemma4_parser_bridge", "codex_default"),
+    "codex_vllm_qwen": ("local_vllm_qwen", "Qwen/Qwen4-35B-A3B-FP8",
+                        "http://camus.dfci.harvard.edu:8000/v1", 987_904,
+                        "server_parsed_pass_through_bridge", "disabled"),
+}
+
+
 def _vllm_gemma_provenance(
     *, agent_cmd: str, env: Mapping[str, str]
 ) -> dict | None:
-    """Resolve the local-vLLM Gemma 4 adapter without user Codex config."""
-    if "adapters/codex_vllm_gemma4/" not in agent_cmd:
+    """Resolve a Codex local-vLLM adapter (Gemma 4 or Qwen) without user Codex config."""
+    adapter = next((name for name in _CODEX_VLLM_ADAPTERS
+                    if f"adapters/{name}/" in agent_cmd), None)
+    if adapter is None:
         return None
+    provider, default_model, default_url, default_window, tool_calls, web_search = (
+        _CODEX_VLLM_ADAPTERS[adapter])
     model = (
         env.get("VLLM_MODEL", "").strip()
         or env.get("CODEX_MODEL", "").strip()
-        or "gemma4-31b"
+        or default_model
     )
     base_url = (
         env.get("VLLM_BASE_URL", "").strip()
-        or "http://camus.dfci.harvard.edu:8002/v1"
+        or default_url
     ).rstrip("/")
     if not base_url.endswith("/v1"):
         base_url += "/v1"
     context_window = env.get("VLLM_CONTEXT_WINDOW", "").strip()
     effort = env.get("VLLM_REASONING_EFFORT", "").strip().lower()
     return {
-        "adapter": "codex_vllm_gemma4",
-        "provider": "local_vllm_gemma4",
+        "adapter": adapter,
+        "provider": provider,
         "provider_source": "adapter",
         "model": model,
         "model_source": (
@@ -361,9 +377,10 @@ def _vllm_gemma_provenance(
             else "adapter_default"
         ),
         "wire_api": "responses",
-        "tool_call_compatibility": "trusted_local_gemma4_parser_bridge",
+        "tool_call_compatibility": tool_calls,
+        "codex_web_search": web_search,
         "authentication_boundary": "trusted_local_bridge",
-        "context_window_tokens": int(context_window) if context_window else 262_144,
+        "context_window_tokens": int(context_window) if context_window else default_window,
         "context_window_source": (
             "VLLM_CONTEXT_WINDOW" if context_window else "adapter_default"
         ),
