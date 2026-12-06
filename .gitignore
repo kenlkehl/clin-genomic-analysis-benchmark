@@ -36,3 +36,6 @@ build/
 
 # pytest
 .pytest_cache/
+
+# manuscript writeup (don't leak results)
+manuscript/
