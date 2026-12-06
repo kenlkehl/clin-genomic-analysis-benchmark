@@ -11,12 +11,12 @@ Real analyses of clinico-genomic data fail in two different ways. Sometimes the 
 
 ## Status
 
-All six cohorts are wired end to end. The reference adapter drives Claude Code on `claude-opus-4-8` via Vertex.
+All six cohorts are wired end to end. Analyze adapters drive Claude Code, Codex, OpenCode and Antigravity against several providers (see the Adapters row). Assess calls models directly through built-in API backends.
 
 | Component | Status |
 |---|---|
-| Question bank | **205 questions across six cohorts, being re-reviewed under the four-component rubric** (started 2026-10-25). Every question is reviewed and may be edited; component gold labels are pending, and scoring an assess run refuses a question until it has them (analyze runs use the gold classification and answer). Curated in `bpc_benchmark_review_6-19-26.xlsx` under `$CLINGEN_GOLD_ROOT` |
-| Gold answers | Every unambiguous question has a computed, re-runnable gold answer. Answers are recomputed as questions are edited during the re-review. Questions that are well specified but not estimable are marked `unanswerable` (see below) |
+| Question bank | **205 questions across six cohorts: 53 gold-clear and 152 gold-ambiguous**, each with a verdict and reviewer note for all four components. The re-review under the four-component rubric ran from 2026-10-25 to 2026-12-05. It included a trap pass, two rounds converting randomly drawn clear questions to ambiguous (27, then 26), harder rewrites of the remaining clear questions, and gold checks wherever strong models disagreed with gold. Gold-unclear components: denominator 80, outcome 58, covariates 45, analysis plan 43. Curated in `bpc_benchmark_review_6-19-26.xlsx` under `$CLINGEN_GOLD_ROOT`; per-question changes are logged in its `development_history/CHANGELOG.md` |
+| Gold answers | Every clear question, and its harder analyze version, has a computed, re-runnable gold answer, recomputed whenever a question is edited. Questions that are well specified but not estimable are marked `unanswerable` (see below) |
 | Agent-facing bank | `questions/<cohort>.yaml` — `id`, `category`, `text` only. The agent under test sees the `id` and `text`; `category` stays harness-side for per-category reporting |
 | Harder analyze bank | **Built; the analyze default** (2026-12-04): a bank of multistep questions, one per clear question of the shared bank (after the 2026-11-30 clear-question pass the shared bank's clear questions carry the same text and gold), each needing a derived analysis table (derived covariates, time-varying exposures, landmarks, imaging- or drug-date-derived endpoints, genomic tables with coverage rules). Agent-facing copy in `questions_analyze/<cohort>.yaml`; gold under `$CLINGEN_GOLD_ROOT/analyze_bank/`, built with `scripts/build_analyze_bank.py`. `clingen-bench analyze` always runs it (the `--bank` switch was removed on 2026-12-04). Assess uses the shared bank, whose clear questions are the same 53 |
 | Gold bank | `$CLINGEN_GOLD_ROOT/questions/<cohort>.yaml` — answers, per-component verdicts with reviewer notes, classifications, and legacy concept prose kept as unscored history. Read by the scorer, never by the agent |
@@ -131,7 +131,7 @@ How "off" is measured depends on the answer type:
 | `pvalue` | bucketed into `<0.001`, `<0.01`, `<0.05`, `≥0.05`. Same bucket = ACCURATE, one bucket away = MINOR, further = MAJOR |
 | `categorical` | exact string match after lowercasing and trimming. ACCURATE or MAJOR — no partial credit |
 | `categorical_distribution` | every category compared individually; the **worst-fitting** category sets the band, so a wrong small category cannot hide behind correct large ones. The agent's category keys must match the gold's exactly, after one pair of surrounding double quotes is removed from each (scorer v6) and ignoring whitespace (scorer v7) |
-| `cox_model_terms`, `logistic_model_terms` | every term of a multivariable model (hazard or odds ratios), each scored like a single ratio on the log scale; the **worst-fitting** term sets the band, so a wrongly derived covariate cannot hide behind correct terms. The agent's term names must match the gold's exactly, after the same quote removal |
+| `cox_model_terms`, `logistic_model_terms` | every term of a multivariable model (hazard or odds ratios), each scored like a single ratio on the log scale; the **worst-fitting** term sets the band, so a wrongly derived covariate cannot hide behind correct terms. The agent's term names must match the gold's exactly, after the same quote removal and ignoring whitespace |
 
 Some things score zero outright, regardless of how close the number looks:
 
