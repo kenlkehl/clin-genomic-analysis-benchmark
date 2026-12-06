@@ -121,7 +121,7 @@ def test_assess_run_scores_each_component_exactly(tmp_path, monkeypatch):
 
     card = _scorecard(run_dir)
     md = (run_dir / "scorecard.md").read_text()
-    assert card["scorer"] == "deterministic-rules-v6"
+    assert card["scorer"] == "deterministic-rules-v7"
     assert card["task"] == "assess"
     assert card["provenance"]["model"] == "claude-opus-5-5"
     assert card["rulebook"] == _RULEBOOK
@@ -518,7 +518,7 @@ def test_combine_refuses_different_gold_or_conventions(scored_pair):
 
 def test_combine_needs_one_run_of_each_task(scored_pair):
     assess_dir, _ = scored_pair
-    with pytest.raises(ValueError, match="not a deterministic-rules-v6 analyze scorecard"):
+    with pytest.raises(ValueError, match="not a deterministic-rules-v7 analyze scorecard"):
         combine.combine_runs(assess_run=assess_dir, analyze_run=assess_dir)
 
 

@@ -9,7 +9,7 @@ from typing import Any, Optional, Union
 from ..components import COMPONENT_IDS, COMPONENTS_BY_ID
 from .aggregator import AnalyzeAgg, AssessAgg, ExactMatchTally, QuestionScore
 
-SCORER = "deterministic-rules-v6"
+SCORER = "deterministic-rules-v7"
 
 # Short codes for the per-question table, e.g. "O+P" = outcome and analysis
 # plan need clarification.
@@ -338,6 +338,9 @@ def to_dict(card: Scorecard) -> dict[str, Any]:
                             "category and term labels before matching",
             "one_term_models": "a one-term model-terms answer is scored as the single "
                                "odds or hazard ratio the gold expects",
+            # Scorer v7 (2026-12-06).
+            "label_whitespace": "category and term labels match when equal after removing "
+                                "all whitespace",
         }
     return out
 

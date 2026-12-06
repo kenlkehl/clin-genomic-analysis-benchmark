@@ -44,7 +44,7 @@ def _write_assess(path: Path, *, run_name: str, run_id: str, score: float | None
                   balanced: float | None = 0.7, failed_after_retries: int = 0) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps({
-        "scorer": "deterministic-rules-v6",
+        "scorer": "deterministic-rules-v7",
         "task": "assess",
         "run_name": run_name,
         "run_id": run_id,
@@ -59,7 +59,7 @@ def _write_analyze(path: Path, *, run_name: str, run_id: str, score: float | Non
                    failed_after_retries: int = 0) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps({
-        "scorer": "deterministic-rules-v6",
+        "scorer": "deterministic-rules-v7",
         "task": "analyze",
         "run_name": run_name,
         "run_id": run_id,
@@ -142,7 +142,7 @@ def test_aggregate_runs_reads_combined_scorecards(tmp_path: Path) -> None:
     path = runs_dir / "combined" / "c1" / "scorecard.json"
     path.parent.mkdir(parents=True)
     path.write_text(json.dumps({
-        "scorer": "deterministic-rules-v6",
+        "scorer": "deterministic-rules-v7",
         "task": "combined",
         "run_name": "combined",
         "run_id": "c1",

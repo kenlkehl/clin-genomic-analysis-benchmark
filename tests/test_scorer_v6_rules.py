@@ -69,3 +69,19 @@ def test_one_term_model_answer_is_scored_as_the_single_ratio():
     one_cox = _qrun("cox_model_terms", {"n_total": 100, "n_events": 40, "terms": {
         "x": {"value": 2.0, "ci_low": 1.5, "ci_high": 2.6, "p_value": 0.001}}})
     assert driver._score_analyze_question(one_cox, hr_gold, {}).analysis.band == disc.Band.ACCURATE
+
+
+def test_v7_labels_match_ignoring_whitespace():
+    gold = {"proportions_by_category": {"Ever-smoker, TPS <50%": 0.4, "Never-smoker, TPS <50%": 0.6}}
+    agent = {"proportions_by_category": {"Ever-smoker, TPS < 50%": 0.4, "Never-smoker,TPS <50%": 0.6}}
+    result = disc.score_categorical_distribution(agent, gold)
+    assert result.band == disc.Band.ACCURATE
+    assert "whitespace differences" in result.explanation
+    # Labels that differ in more than spacing still fail, and two agent labels that
+    # collapse onto one gold label are not merged.
+    wrong = {"proportions_by_category": {"Ever-smoker, TPS < 49%": 0.4, "Never-smoker, TPS <50%": 0.6}}
+    assert disc.score_categorical_distribution(wrong, gold).band == disc.Band.MAJOR
+    assert disc._match_labels_ignoring_space({"a b": 1, "ab": 2}, ["ab", "c"]) == ({"a b": 1, "ab": 2}, False)
+    term = {"value": 1.5, "ci_low": 1.1, "ci_high": 2.0, "p_value": 0.01}
+    assert disc.score_model_terms({"terms": {"age per 10y": term}},
+                                  {"terms": {"age per10y": term}}).band == disc.Band.ACCURATE

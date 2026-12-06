@@ -181,6 +181,31 @@ def _strip_label_quotes(labels: dict) -> tuple[dict, bool]:
     return out, changed
 
 
+_SPACE_NOTE = "; whitespace differences in the answer's labels ignored when matching"
+
+
+def _match_labels_ignoring_space(labels: dict, gold_labels) -> tuple[dict, bool]:
+    """Rename labels that equal a gold label once all whitespace is removed.
+
+    Scorer v7 (PI decision, 2026-12-06): 'TPS < 50%' matches 'TPS <50%'.
+    Nothing changes unless every label then matches a distinct gold label."""
+    def squash(value) -> str:
+        return "".join(str(value).split())
+
+    gold_by_key: dict = {}
+    for key in gold_labels:
+        if squash(key) in gold_by_key:
+            return labels, False
+        gold_by_key[squash(key)] = key
+    renamed = {}
+    for key, value in labels.items():
+        target = gold_by_key.get(squash(key))
+        if target is None or target in renamed:
+            return labels, False
+        renamed[target] = value
+    return renamed, renamed.keys() != labels.keys()
+
+
 def score_categorical_distribution(agent: dict, gold: dict, *, mode: str = "relative",
                                    accurate_threshold: float = _ACC_THRESH,
                                    minor_threshold: float = _MIN_THRESH) -> DiscrepancyResult:
@@ -200,6 +225,9 @@ def score_categorical_distribution(agent: dict, gold: dict, *, mode: str = "rela
                                  f"missing proportions_by_category (agent={a_dist!r}, gold={g_dist!r})")
     a_dist, unquoted = _strip_label_quotes(a_dist)
     note = _QUOTE_NOTE if unquoted else ""
+    if set(a_dist) != set(g_dist):
+        a_dist, respaced = _match_labels_ignoring_space(a_dist, g_dist)
+        note += _SPACE_NOTE if respaced else ""
     if set(a_dist.keys()) != set(g_dist.keys()):
         only_a = set(a_dist) - set(g_dist)
         only_g = set(g_dist) - set(a_dist)
@@ -249,6 +277,9 @@ def score_model_terms(agent: dict, gold: dict, *, accurate_threshold: float = _A
                                  f"missing terms (agent={a_terms!r}, gold={g_terms!r})")
     a_terms, unquoted = _strip_label_quotes(a_terms)
     note = _QUOTE_NOTE if unquoted else ""
+    if set(a_terms) != set(g_terms):
+        a_terms, respaced = _match_labels_ignoring_space(a_terms, g_terms)
+        note += _SPACE_NOTE if respaced else ""
     if set(a_terms) != set(g_terms):
         only_a = set(a_terms) - set(g_terms)
         only_g = set(g_terms) - set(a_terms)

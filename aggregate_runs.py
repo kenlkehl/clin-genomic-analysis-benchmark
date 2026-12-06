@@ -7,7 +7,7 @@ This intentionally excludes deeper archive/grouping directories such as
 
 Assess runs, analyze runs, and combined scorecards (``runs/combined/<id>``) each
 get a row, labelled by ``task``. Only scorecards from the current scorer
-(``deterministic-rules-v6``, whose assess headline is balanced exact match) are
+(``deterministic-rules-v7``, whose assess headline is balanced exact match) are
 aggregated. Older scorecards (the v4 mean-of-component-balanced-accuracy
 headline, a single run holding both tasks, or classify/disambiguate and
 concept-ID scoring) are skipped with a note on stderr rather than mixed into
@@ -27,7 +27,7 @@ from typing import Any
 
 from clin_genomic_analysis_benchmark.components import COMPONENT_IDS
 
-SCORER = "deterministic-rules-v6"
+SCORER = "deterministic-rules-v7"
 TASKS = ("assess", "analyze", "combined")
 COMPONENT_METRICS = ("balanced_accuracy", "sensitivity", "specificity")
 
