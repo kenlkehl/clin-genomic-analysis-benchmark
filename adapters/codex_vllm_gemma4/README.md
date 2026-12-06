@@ -29,6 +29,19 @@ on. The bridge audit records the effort sent with each request
 (`reasoning_effort`) and how many reasoning items came back
 (`reasoning_item_count`). The manifest records it as the run's effort.
 
+Since 2026-12-06 the bridge also passes the model's reasoning items through to
+Codex, and Codex sends them back with later turns. Both the Gemma 4 and Qwen4
+chat templates render earlier thinking inside a tool-calling sequence: a probe
+prompt is 360+ tokens longer with it. Before that date the bridge dropped
+reasoning items, so later turns never saw earlier thinking. Qwen4 then mostly
+stopped thinking after its first few turns. Set `VLLM_PRESERVE_REASONING=0` to
+restore the old behaviour. The audit records `input_reasoning_items` per
+request, and the manifest records `reasoning_history`.
+
+The adapter also passes `-c web_search="disabled"`. Benchmark agents get no web
+access, and vLLM cannot serve Codex's hosted `web_search` tool. The Gemma 4 and
+MedGemma 2 runs of 2026-12-05 were offered it but never called it.
+
 The adapter does not depend on or modify `~/.codex/config.toml`. Each question runs
 in the benchmark's mandatory bubblewrap isolation with a disposable Codex home.
 The cohort is read-only and only the per-question scratch directory is writable;

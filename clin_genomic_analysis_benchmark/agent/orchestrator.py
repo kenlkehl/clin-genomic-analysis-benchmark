@@ -106,6 +106,7 @@ _SAFE_AGENT_ENV_VARS = (
     "VLLM_MAX_REQUESTS",
     "VLLM_CONTEXT_WINDOW",
     "VLLM_REASONING_EFFORT",
+    "VLLM_PRESERVE_REASONING",
     "OPENCODE_AGENT",
     "OPENCODE_MAX_OUTPUT_TOKENS",
     "OPENCODE_MAX_ATTEMPTS",
@@ -325,7 +326,7 @@ def _vertex_gemma_provenance(
 _CODEX_VLLM_ADAPTERS = {
     "codex_vllm_gemma4": ("local_vllm_gemma4", "gemma4-31b",
                           "http://camus.dfci.harvard.edu:8002/v1", 262_144,
-                          "trusted_local_gemma4_parser_bridge", "codex_default"),
+                          "trusted_local_gemma4_parser_bridge", "disabled"),
     "codex_vllm_qwen": ("local_vllm_qwen", "Qwen/Qwen4-35B-A3B-FP8",
                         "http://camus.dfci.harvard.edu:8000/v1", 987_904,
                         "server_parsed_pass_through_bridge", "disabled"),
@@ -381,6 +382,12 @@ def _vllm_gemma_provenance(
         "wire_api": "responses",
         "tool_call_compatibility": tool_calls,
         "codex_web_search": web_search,
+        # Whether the bridge passes reasoning items to Codex (which sends them
+        # back), the default since 2026-12-06, or drops them as earlier runs did.
+        "reasoning_history": (
+            "dropped_by_bridge"
+            if env.get("VLLM_PRESERVE_REASONING", "").strip().lower() in {"0", "false", "no", "off"}
+            else "passed_to_codex"),
         "authentication_boundary": "trusted_local_bridge",
         "context_window_tokens": int(context_window) if context_window else default_window,
         "context_window_source": (

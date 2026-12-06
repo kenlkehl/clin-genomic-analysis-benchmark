@@ -43,8 +43,9 @@ PROVIDER_DISPLAY_NAME = "Local vLLM (Gemma 4 compatibility bridge)"
 # Values VLLM_REASONING_EFFORT may take; wrappers for other model families
 # (adapters/codex_vllm_qwen) replace this with what their server accepts.
 REASONING_EFFORTS = ("low", "medium", "high")
-# Extra Codex `-c` settings; wrappers add what their server needs.
-EXTRA_CODEX_CONFIG: tuple[str, ...] = ()
+# Extra Codex `-c` settings. Benchmark agents get no web access; vLLM cannot
+# serve Codex's hosted web_search tool, and its Rust frontend rejects it.
+EXTRA_CODEX_CONFIG: tuple[str, ...] = ('web_search="disabled"',)
 DEFAULT_MODEL = "gemma4-31b"
 DEFAULT_BASE_URL = "http://camus.dfci.harvard.edu:8002/v1"
 DEFAULT_CONTEXT_WINDOW = 262_144
@@ -104,6 +105,10 @@ def _bridge_config() -> BridgeConfig:
         ),
         max_requests=_env_int("VLLM_MAX_REQUESTS", 256),
         reasoning_effort=_reasoning_effort(),
+        # On by default since 2026-12-06: the Gemma 4 and Qwen4 chat templates
+        # render earlier thinking inside a tool-calling sequence, and Codex
+        # sends reasoning items back when it receives them.
+        preserve_reasoning=_env_truthy("VLLM_PRESERVE_REASONING", True),
     )
 
 

@@ -70,6 +70,10 @@ class BridgeConfig:
     # Added to every forwarded request; on Gemma-family models any value
     # switches thinking on. None forwards Codex's request unchanged.
     reasoning_effort: str | None = None
+    # Pass the model's reasoning items through to Codex so it can send them
+    # back with later turns; both the Gemma 4 and Qwen4 chat templates render
+    # earlier thinking inside a tool-calling sequence. Off: dropped, as before.
+    preserve_reasoning: bool = False
 
     @property
     def responses_url(self) -> str:
@@ -303,7 +307,7 @@ def promote_reasoning_to_message(
 
 
 def repair_gemma_tool_calls(
-    response: Mapping[str, Any], *, tools: Any
+    response: Mapping[str, Any], *, tools: Any, keep_reasoning: bool = False
 ) -> tuple[dict[str, Any], int]:
     """Convert raw Gemma tool markup in message text into Responses call items."""
     repaired = copy.deepcopy(dict(response))
@@ -312,6 +316,11 @@ def repair_gemma_tool_calls(
     repaired_count = 0
     for raw_item in repaired.get("output") or []:
         if not isinstance(raw_item, Mapping):
+            continue
+        if raw_item.get("type") == "reasoning" and keep_reasoning:
+            item = dict(raw_item)
+            item.setdefault("summary", [])
+            output.append(item)
             continue
         if raw_item.get("type") == "reasoning":
             # Codex does not need the model's private chain-of-thought, and the
@@ -561,6 +570,9 @@ class VLLMResponsesBridge(AbstractContextManager["VLLMResponsesBridge"]):
                         "tool_count": len(body.get("tools") or []),
                         "stream": bool(body.get("stream")),
                         "reasoning_effort": reasoning.get("effort"),
+                        "input_reasoning_items": sum(
+                            1 for item in body.get("input") or []
+                            if isinstance(item, dict) and item.get("type") == "reasoning"),
                     })
                     upstream = client.complete(body)
                     # Counted before repair, which drops reasoning items.
@@ -573,7 +585,8 @@ class VLLMResponsesBridge(AbstractContextManager["VLLMResponsesBridge"]):
                             upstream
                         )
                     response, repaired_count = repair_gemma_tool_calls(
-                        upstream, tools=body.get("tools")
+                        upstream, tools=body.get("tools"),
+                        keep_reasoning=bridge.config.preserve_reasoning,
                     )
                     if body.get("stream"):
                         self.send_response(200)

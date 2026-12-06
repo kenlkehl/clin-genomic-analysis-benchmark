@@ -59,10 +59,16 @@ def test_provenance_names_qwen_and_records_effort():
         "local_vllm_gemma4", "gemma4-31b", 262_144)
 
 
-def test_qwen_disables_codex_web_search_and_gemma_does_not():
+def test_both_vllm_adapters_disable_web_search_and_pass_reasoning_back(monkeypatch):
     from adapters.codex_vllm_gemma4 import adapter as gemma
-    assert qwen.EXTRA_CODEX_CONFIG == ('web_search="disabled"',)
-    assert gemma.EXTRA_CODEX_CONFIG == ()
-    assert _agent_provenance(COMMAND, environ={})["codex_web_search"] == "disabled"
-    assert _agent_provenance("bash adapters/codex_vllm_gemma4/run.sh",
-                             environ={})["codex_web_search"] == "codex_default"
+    assert qwen.EXTRA_CODEX_CONFIG == gemma.EXTRA_CODEX_CONFIG == ('web_search="disabled"',)
+    for command in (COMMAND, "bash adapters/codex_vllm_gemma4/run.sh"):
+        provenance = _agent_provenance(command, environ={})
+        assert provenance["codex_web_search"] == "disabled"
+        assert provenance["reasoning_history"] == "passed_to_codex"
+        off = _agent_provenance(command, environ={"VLLM_PRESERVE_REASONING": "0"})
+        assert off["reasoning_history"] == "dropped_by_bridge"
+    monkeypatch.delenv("VLLM_PRESERVE_REASONING", raising=False)
+    assert gemma._bridge_config().preserve_reasoning is True
+    monkeypatch.setenv("VLLM_PRESERVE_REASONING", "0")
+    assert gemma._bridge_config().preserve_reasoning is False

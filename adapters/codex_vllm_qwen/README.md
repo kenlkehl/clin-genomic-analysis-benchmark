@@ -13,6 +13,9 @@ The adapter also passes `-c web_search="disabled"`. vLLM's Rust frontend (0.35 o
 camus) accepts only `function` and `namespace` tools, so it rejects Codex's hosted
 `web_search` tool with HTTP 400. Benchmark agents get no web access anyway.
 
+Like the Gemma adapter, it passes Qwen's reasoning items through to Codex so that later
+turns see earlier thinking (`VLLM_PRESERVE_REASONING`, on by default; see that README).
+
 Defaults (camus, December 2026):
 
 | setting | default |

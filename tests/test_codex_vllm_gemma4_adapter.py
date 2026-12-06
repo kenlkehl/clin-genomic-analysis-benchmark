@@ -448,3 +448,33 @@ def test_reasoning_effort_setting_is_validated_and_recorded(monkeypatch):
     assert (provenance["effort_level"], provenance["effort_supported"],
             provenance["effort_source"]) == ("medium", True, "VLLM_REASONING_EFFORT")
     assert provenance["environment"]["VLLM_REASONING_EFFORT"] == "medium"
+
+
+def test_bridge_passes_reasoning_items_to_codex_when_preserving(monkeypatch, tmp_path):
+    seen_inputs = []
+
+    def fake_complete(self, payload):
+        seen_inputs.append(payload)
+        return {"id": "resp_test", "object": "response", "status": "completed", "model": "m",
+                "output": [_reasoning("plan the cohort"), _message("done")],
+                "usage": {"input_tokens": 1, "output_tokens": 1, "total_tokens": 2}}
+
+    monkeypatch.setattr(VLLMResponsesClient, "complete", fake_complete)
+    results = {}
+    for preserve in (True, False):
+        config = BridgeConfig(base_url="http://unused.invalid/v1", model="m",
+                              preserve_reasoning=preserve)
+        audit = tmp_path / f"audit_{preserve}.jsonl"
+        with VLLMResponsesBridge(config, audit_path=audit) as bridge:
+            request = urllib.request.Request(
+                f"{bridge.base_url}/responses",
+                data=json.dumps({"input": [_reasoning("earlier"), {"role": "user", "content": "hi"}],
+                                 "stream": True}).encode(),
+                headers={"Authorization": f"Bearer {bridge.bearer_token}",
+                         "Content-Type": "application/json"},
+            )
+            results[preserve] = urllib.request.urlopen(request).read().decode()
+        rows = [json.loads(line) for line in audit.read_text().splitlines()]
+        assert [r["input_reasoning_items"] for r in rows if r["event"] == "request"] == [1]
+    assert '"type":"reasoning"' in results[True] and "plan the cohort" in results[True]
+    assert '"type":"reasoning"' not in results[False]
