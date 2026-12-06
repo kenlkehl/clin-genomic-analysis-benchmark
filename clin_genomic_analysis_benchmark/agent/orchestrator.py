@@ -278,6 +278,8 @@ def _codex_provenance(
         "effort_supported": True,
         "effort_source": effort_source,
     }
+    if adapter_match.group(1) == "codex_gpt":
+        provenance["codex_web_search"] = "disabled"
     if profile_name:
         provenance["profile"] = profile_name
         provenance["profile_source"] = (

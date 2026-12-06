@@ -357,6 +357,9 @@ def _codex_call(*, prompt: str, question: dict, last_message_file: Path) -> str:
         "--skip-git-repo-check",
         "--sandbox", _sandbox_for(stage),
         "-c", 'approval_policy="never"',
+        # Benchmark agents get no web access. Azure serves Codex's hosted
+        # web_search tool, so it must be switched off, not merely unreachable.
+        "-c", 'web_search="disabled"',
         "--color", "never",
         "-o", str(SANDBOX_SCRATCH_DIR / last_message_file.name),
     ]
