@@ -46,11 +46,11 @@ Six cohorts are used (folder name = cohort id):
    bladder_1.2, breast_1.2, crc_2.0_public, nsclc_2.0_public,
    panc_1.2, prostate_1.2
 
-Current question bank: bpc_benchmark_review_12-6-26.xlsx
-   205 questions (~33-36 per cohort). From 2026-10-25 every question is being
-   re-reviewed, and possibly edited, under the four-part rubric above; the
-   four-part gold verdicts are filled in as the review proceeds, and gold
-   answers are recomputed where questions change.
+Current question bank: bpc_benchmark_review_12-7-26.xlsx
+   205 assess questions (~33-36 per cohort; 53 clear, 152 ambiguous), each
+   re-reviewed under the four-part rubric above from 2026-10-25 to 2026-12-05,
+   and 53 analyze questions, the harder versions of the 53 clear ones (same
+   text in both tasks). The workbook holds exactly what scoring uses.
 
 
 THE TWO TASKS
@@ -160,97 +160,79 @@ questions).
           what each counts as progression.
 
 
-THE REVIEW EXCEL FILE  (bpc_benchmark_review_12-6-26.xlsx)
+THE REVIEW EXCEL FILE  (bpc_benchmark_review_12-7-26.xlsx)
 -------------------------------------------------------------------------------
-This is the authoritative question bank + gold standard + review trail. The
-default path is:
+This holds the benchmark exactly as it is scored: the questions shown to the
+models and the gold they are scored against, nothing else. The default path is:
 
   ~/Partners HealthCare Dropbox/Kenneth Kehl/chatbpc/chatbpc_benchmark_gold/
-    bpc_benchmark_review_12-6-26.xlsx
+    bpc_benchmark_review_12-7-26.xlsx
 
-Its main sheets:
+Its sheets:
 
-  * "questions" - one row per benchmark question (205 rows). Key columns:
+  * "assess" - one row per assess question (205 rows). This sheet is the
+    source of truth for the assess gold. Columns:
 
       qid                     Unique question id, "<cohort>-Q<hash>".
       cohort                  Which BPC cohort.
       category                Numeric category tag (question-type taxonomy).
       classification          "unambiguous" or "ambiguous".  <-- the gold verdict
-      question_text           The question exactly as posed to the agent.
+      question_text           The question exactly as posed to the model.
       denominator_needs_clarification, outcome_needs_clarification,
       covariates_needs_clarification, analysis_plan_needs_clarification
                               Y or N for each of the four parts. These are the
-                              gold the ASSESS task is scored against. They are
-                              filled in during the 2026-10 re-review; a blank
-                              row has not been re-reviewed yet and cannot be
-                              scored. "ambiguous" must mean at least one Y.
+                              gold the ASSESS task is scored against.
+                              "ambiguous" must mean at least one Y.
       <part>_notes            Beside each flag: what is unclear, or how the
-                              question pins that part down. For reviewers only.
-      analysis_plan_summary   (UNAMBIGUOUS rows) ~80-200 word prose spec an
-                              analyst could follow alone to reproduce the
-                              analysis: population unit, every eligibility
-                              filter, arm composition, statistic, and
-                              time-to-event / censoring / left-truncation
-                              rules. This is the human-readable gold method.
-      expected_answer_type    (UNAMBIGUOUS) one of: count, proportion,
-                              median_with_ci, hazard_ratio_with_ci,
-                              odds_ratio_with_ci, pvalue, categorical,
-                              categorical_distribution. Determines the shape
-                              of the gold_answer.
-      gold_answer             (UNAMBIGUOUS) the pre-computed reference answer
-                              as JSON, with fields matching expected_answer_type.
-                              This is exactly what the gold script prints.
-      gold_script             (UNAMBIGUOUS) path (relative to gold root) of the
-                              Python script that produced gold_answer.
-      disambiguation_concepts, disambiguation_concept_ids
-                              RETIRED. The earlier task asked agents to pick
-                              ambiguity "concepts" from a fixed menu. These
-                              columns are kept as history and reviewer context
-                              and are no longer scored.
+                              question pins that part down. For reviewers only;
+                              never scored.
+      analyze_id              For a clear question, its analyze version
+                              ("<cohort>-H<hash>", same hash, same text).
 
-    Conventions inside the sheet:
-      - Rows are tinted white for unambiguous, pale orange for ambiguous.
-      - For an UNAMBIGUOUS row, the analysis plan, answer type, gold answer and
-        gold script are filled.
+  * "analyze" - one row per analyze question (53 rows), copied from the analyze
+    gold bank; the sync script refuses to run if the two disagree. Columns:
+    analyze_id, assess_qid, cohort, category, question_text, answer_type (one
+    of count, proportion, median_with_ci, hazard_ratio_with_ci,
+    odds_ratio_with_ci, categorical_distribution, cox_model_terms,
+    logistic_model_terms), gold_answer (the reference answer as JSON, exactly
+    as scored) and gold_script (the script that computes it, relative to the
+    gold root).
 
-  * "legend" - a field glossary. Its summary counts are from earlier versions
-    of the bank; the live counts are in the "questions" sheet.
+  * "readme" - what the workbook holds, the gold hashes, and the final runs
+    scored on it.
 
-  * "concept_menu" - RETIRED: the old menu of ambiguity concepts, kept as
-    history.
+  The review trail (per-round review columns, retired concept-menu columns,
+  retired questions, audit standards, earlier gold) is in the previous
+  workbook, bpc_benchmark_review_12-6-26.xlsx, and in
+  development_history/CHANGELOG.md.
+
+  After editing the assess sheet, regenerate the YAML banks with
+  scripts/sync_yaml_from_review.py (--check reports without writing).
 
 
-THE GOLD STANDARD SCRIPTS  (gold_standard/)
+THE GOLD STANDARD SCRIPTS  (analyze_bank/gold_standard/)
 -------------------------------------------------------------------------------
-For every UNAMBIGUOUS question there is a self-contained Python script that
+For every analyze question there is a self-contained Python script that
 computes the reference answer directly from the cohort data. Layout:
 
-    gold_standard/<cohort>/<qid>.py            # the analysis
-    gold_standard/<cohort>/<qid>.result.json   # its output (== gold_answer cell)
-
-  Example:
-    gold_standard/panc_1.2/panc_1.2-Qadb92d64.py
-    gold_standard/prostate_1.2/prostate_1.2-Q5a10607f.py
+    analyze_bank/gold_standard/<cohort>/<id>.py            # the analysis
+    analyze_bank/gold_standard/<cohort>/<id>.result.json   # its output
 
   Each script:
     - is standalone (imports only pandas/numpy/scipy/lifelines/statsmodels);
-    - defines  analyze(cohort_dir: Path) -> dict ;
     - has a __main__ block:  python <script> <cohort_dir> <out.result.json>
       reads the cohort data, computes the answer, writes JSON to out path;
-    - returns the bare typed dict for its answer_type (e.g. {"value":..,"n":..}).
+    - documents its method and the data knowledge the question relies on in
+      its docstring.
 
-  Run one:
-    .venv/bin/python "gold_standard/<cohort>/<qid>.py" \
-        "$CLINGEN_DATA_ROOT/<cohort>" \
-        "gold_standard/<cohort>/<qid>.result.json"
+  scripts/build_analyze_bank.py builds the analyze gold bank from
+  analyze_bank/drafts.yaml and these results (keys starting with "_" are
+  diagnostics, not gold); "sync_yaml_from_review.py --refresh-analyze-sheet"
+  then copies it into the workbook. Re-running every script reproduces the
+  stored answers (checked 2026-12-07: 53 of 53).
 
-  The gold answers are reproducible: re-running a script must reproduce the
-  gold_answer stored in the workbook (verified to 0 diffs after each revision).
-
-  NOTE: the gold_standard/ folders may also contain leftover scripts from
-  questions that were later removed or reclassified to ambiguous. The
-  authoritative list of *active* gold scripts is the set of paths in the
-  gold_script column (K) of the current workbook.
+  NOTE: the older gold_standard/ folder at the gold root holds the scripts of
+  the shared bank's original clear questions. None of them is used any more.
 
 
 THE UNDERLYING DATA  ($CLINGEN_DATA_ROOT)
@@ -318,5 +300,5 @@ applied 2026-06-19) standardized the "key index cancer" framing across question
 stems, added the genomic-specimen-scope and immortal-time-bias conventions to
 the rulebook (then AGENT_INSTRUCTIONS.md), removed 7 low-value/duplicative questions, and
 reclassified several questions after subtype-scope clarifications. The current
-bank file is bpc_benchmark_review_12-6-26.xlsx.
+bank file is bpc_benchmark_review_12-7-26.xlsx.
 ===============================================================================

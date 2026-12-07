@@ -16,7 +16,7 @@ DEFAULT_DATA_ROOT = REPO_ROOT / "bpc_from_synapse"
 # cannot reach it. Overridable via CLINGEN_GOLD_ROOT.
 GOLD_ROOT_ENV = "CLINGEN_GOLD_ROOT"
 DEFAULT_GOLD_ROOT = REPO_ROOT.parent / "chatbpc" / "chatbpc_benchmark_gold"
-WORKBOOK_NAME = "bpc_benchmark_review_12-6-26.xlsx"
+WORKBOOK_NAME = "bpc_benchmark_review_12-7-26.xlsx"
 
 # Public, gold-free, agent-facing question bank (safe to keep in the repo).
 QUESTIONS_DIR = REPO_ROOT / "questions"

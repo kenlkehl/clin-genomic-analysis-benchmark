@@ -1,88 +1,79 @@
 #!/usr/bin/env python
-"""Regenerate BOTH question banks from the current review workbook.
+"""Regenerate the assess question bank from the review workbook, and check its analyze sheet.
 
-Source of truth: the review workbook under the gold root (CLINGEN_GOLD_ROOT).
-Writes two banks:
-  - GOLD  (out-of-repo, gold_root/questions/<cohort>.yaml): full, with answers —
-    read only by the harness at scoring/compute time.
-  - PUBLIC (in-repo, questions/<cohort>.yaml): gold-free (id/category/text only) —
-    served to the agent under evaluation.
+Source of truth: the review workbook under the gold root (``config.workbook_path()``). It holds
+exactly what scoring uses, in three sheets:
 
-Maps the review columns into the CohortQuestionFile / Question Pydantic schema and validates.
-Keeping the answers out of the in-repo bank is what prevents the agent from reading gold.
+  assess   one row per assess question: qid, cohort, category, classification, question_text,
+           the four component verdicts ``<component>_needs_clarification`` (Y/N) with
+           ``<component>_notes`` beside each (reviewer context, never scored), and analyze_id,
+           the analyze version of a clear question.
+  analyze  one row per analyze question, copied from the analyze gold bank, which
+           scripts/build_analyze_bank.py builds from analyze_bank/drafts.yaml and the gold
+           scripts' results: analyze_id, assess_qid, cohort, category, question_text,
+           answer_type, gold_answer (JSON, as scored) and gold_script.
+  readme   what the workbook holds and which runs were scored on it.
 
-Component gold comes from four optional flag columns,
-``<component>_needs_clarification`` (Y/N), with free-text
-``<component>_notes`` alongside. A row with all four flags filled is reviewed
-under the four-component rubric; a row with none is unreviewed and gets no
-``component_assessment`` (scoring refuses it). The legacy concept-menu columns
-are carried into the gold bank as unscored reviewer context.
+Writes the assess bank twice:
+  - GOLD   (out of repo, gold_root/questions/<cohort>.yaml): text, classification and
+           component verdicts, read only by the harness at scoring time.
+  - PUBLIC (in repo, questions/<cohort>.yaml): id/category/text only, served to agents.
+Keeping the verdicts out of the in-repo bank is what prevents the agent from reading gold.
+
+Before writing anything it checks that the analyze sheet matches the analyze gold bank and
+that every clear question has the same text as its analyze version.
+
+Usage: python scripts/sync_yaml_from_review.py [--check | --refresh-analyze-sheet]
+  --check                  build and check everything; report what would change; write nothing.
+  --refresh-analyze-sheet  rewrite the analyze sheet from the analyze gold bank (run after
+                           build_analyze_bank.py), then sync.
 """
 from __future__ import annotations
+
+import argparse
 import json
-import re
 import sys
 from collections.abc import Mapping
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
+
 import openpyxl
+from openpyxl.styles import Alignment, Font, PatternFill
+from openpyxl.utils import get_column_letter
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from clin_genomic_analysis_benchmark import config  # noqa: E402
-from clin_genomic_analysis_benchmark.components import (  # noqa: E402
-    COMPONENT_IDS,
-)
-ROOT = config.REPO_ROOT
-from clin_genomic_analysis_benchmark.questions.schema import (  # noqa: E402
-    CohortQuestionFile, ComponentAssessment, ComponentVerdict, Question, AnalysisSpec,
-    GoldAnswer, SupportingEvidence,
-)
+from clin_genomic_analysis_benchmark.components import COMPONENT_IDS  # noqa: E402
 from clin_genomic_analysis_benchmark.questions import io as q_io  # noqa: E402
+from clin_genomic_analysis_benchmark.questions.schema import (  # noqa: E402
+    CohortQuestionFile, ComponentAssessment, ComponentVerdict, Question,
+)
 
 SRC = config.workbook_path()
 MODEL = "claude-opus-4-8@vertex"
-DIAG_KEYS = {"cell_sizes", "cell_counts", "note", "notes", "small_cell_flag",
-             "penalizer_used", "failure_reason"}
-
-def parse_tables(gold_script: str) -> list[str]:
-    # gold_script values are like "gold_standard/<cohort>/<qid>.py", now rooted
-    # under the (out-of-repo) gold root.
-    p = config.gold_root() / gold_script
-    if not gold_script or not p.exists():
-        return ["cancer_level_dataset_index.csv"]
-    t = p.read_text()
-    tabs = set(re.findall(r'"([A-Za-z0-9_./-]+\.(?:csv|txt))"', t)) | \
-           set(re.findall(r"'([A-Za-z0-9_./-]+\.(?:csv|txt))'", t))
-    tabs = sorted({Path(x).name for x in tabs})
-    return tabs or ["cancer_level_dataset_index.csv"]
-
-def population_unit(text: str, atype: str) -> str:
-    tl = (text or "").lower()
-    if re.search(r"\bsamples?\b", tl):
-        return "sample"
-    if "per index" in tl or "per colorectal" in tl or "per prostate" in tl or "per pancreatic" in tl:
-        return "cancer"
-    return "patient"
-
-def build_gold_answer(qid: str, raw: str, atype: str) -> dict:
-    full = json.loads(raw)
-    d = {k: v for k, v in full.items() if k not in DIAG_KEYS}
-    if qid == "prostate_1.2-Qf17acd7c":   # well-posed but not estimable in this cohort
-        d["unanswerable"] = True
-        d["unanswerable_reason"] = str(
-            full.get("failure_reason") or full.get("value") or "estimand is not identifiable")
-    return d
-
+ASSESS_SHEET, ANALYZE_SHEET = "assess", "analyze"
 
 FLAG_COLUMNS = {cid: f"{cid}_needs_clarification" for cid in COMPONENT_IDS}
 NOTES_COLUMNS = {cid: f"{cid}_notes" for cid in COMPONENT_IDS}
+ASSESS_COLUMNS = (["qid", "cohort", "category", "classification", "question_text"]
+                  + [col for cid in COMPONENT_IDS for col in (FLAG_COLUMNS[cid], NOTES_COLUMNS[cid])]
+                  + ["analyze_id"])
+ANALYZE_COLUMNS = ["analyze_id", "assess_qid", "cohort", "category", "question_text",
+                   "answer_type", "gold_answer", "gold_script"]
+_WIDTHS = {"qid": 26, "analyze_id": 26, "assess_qid": 26, "cohort": 16, "category": 9,
+           "classification": 14, "question_text": 90, "answer_type": 22, "gold_answer": 60,
+           "gold_script": 50}
 _TRUE = {"y", "yes", "true", "1"}
 _FALSE = {"n", "no", "false", "0"}
 
 
 def _blank(value: object) -> bool:
     return value is None or (isinstance(value, str) and not value.strip())
+
+
+def _norm(text: object) -> str:
+    return " ".join(str(text or "").split())
 
 
 def parse_flag(value: object, *, qid: str, column: str) -> Optional[bool]:
@@ -128,61 +119,20 @@ def parse_component_assessment(row: Mapping[str, object], *, qid: str,
     return assessment
 
 
-def parse_legacy_concepts(raw: object) -> list[str]:
-    """Legacy concept prose, one concept per line."""
-    return [ln.strip() for ln in str(raw or "").split("\n") if ln.strip()]
-
-
-def parse_legacy_concept_ids(raw: object) -> Optional[list[str]]:
-    """Legacy concept-menu IDs as written; not validated against any menu."""
-    if _blank(raw):
-        return None
-    text = str(raw).strip()
-    try:
-        decoded = json.loads(text)
-    except json.JSONDecodeError:
-        decoded = None
-    if isinstance(decoded, list):
-        ids = [str(value).strip() for value in decoded if str(value).strip()]
-    else:
-        ids = [value.strip() for value in re.split(r"[\n,]", text) if value.strip()]
-    return ids or None
-
-
 def build_question(row: Mapping[str, object]) -> Question:
-    """Map one workbook row (header name -> cell value) to a gold Question."""
+    """Map one assess-sheet row (header name -> cell value) to a gold Question."""
     qid = row.get("qid")
     cls = row.get("classification")
-    common = dict(
+    return Question(
         id=qid, category=int(row.get("category")), text=row.get("question_text"),
-        classification=cls, source=(row.get("source") or "llm"), review_status="reviewed",
+        classification=cls, review_status="reviewed",
         component_assessment=parse_component_assessment(
             row, qid=str(qid), classification=str(cls)),
-    )
-    if cls == "unambiguous":
-        atype = row.get("expected_answer_type")
-        gold_script = row.get("gold_script") or ""
-        return Question(
-            **common,
-            analysis_spec=AnalysisSpec(
-                population_unit=population_unit(row.get("question_text"), atype),
-                tables=parse_tables(gold_script),
-                statistic=(row.get("analysis_plan_summary") or f"{atype} per analysis plan").strip(),
-                expected_answer_type=atype,
-            ),
-            gold_answer=GoldAnswer(**build_gold_answer(qid, row.get("gold_answer"), atype)),
-            gold_supporting_evidence=SupportingEvidence(gold_script=gold_script or None),
-        )
-    return Question(
-        **common,
-        disambiguation_concept_ids=parse_legacy_concept_ids(
-            row.get("disambiguation_concept_ids")),
-        disambiguation_concepts=parse_legacy_concepts(row.get("disambiguation_concepts")),
     )
 
 
 def read_rows(ws) -> list[dict[str, object]]:
-    """Read the questions sheet as dicts keyed by header; absent columns read as None."""
+    """Read a sheet as dicts keyed by header; absent columns read as None."""
     hdr = [c.value for c in ws[1]]
     rows = []
     for values in ws.iter_rows(min_row=2, values_only=True):
@@ -192,35 +142,152 @@ def read_rows(ws) -> list[dict[str, object]]:
     return rows
 
 
-def main() -> int:
-    wb = openpyxl.load_workbook(SRC)
-    ws = wb["questions"]
+def analyze_rows_from_gold(assess_rows: list[Mapping[str, object]]) -> list[dict[str, object]]:
+    """Analyze-sheet rows from the analyze gold bank, in the order of their assess versions."""
+    cohorts = list(dict.fromkeys(str(r["cohort"]) for r in assess_rows))
+    gold: dict[str, Question] = {}
+    for cohort in cohorts:
+        cqf = q_io.load_gold(cohort, config.BANK_HARDER)
+        if cqf is None:
+            raise FileNotFoundError(f"no analyze gold bank for {cohort}")
+        gold.update({q.id: q for q in cqf.questions})
+    order = {str(r.get("analyze_id")): k for k, r in enumerate(assess_rows) if r.get("analyze_id")}
+    rows = []
+    for q in sorted(gold.values(), key=lambda q: (order.get(q.id, len(order)), q.id)):
+        cohort, suffix = q.id.rsplit("-H", 1)
+        script = q.gold_supporting_evidence.gold_script if q.gold_supporting_evidence else None
+        rows.append({
+            "analyze_id": q.id,
+            "assess_qid": f"{cohort}-Q{suffix}",
+            "cohort": cohort,
+            "category": q.category,
+            "question_text": q.text,
+            "answer_type": q.analysis_spec.expected_answer_type if q.analysis_spec else None,
+            "gold_answer": json.dumps(q.gold_answer.model_dump(exclude_none=True),
+                                      ensure_ascii=False) if q.gold_answer else None,
+            "gold_script": f"analyze_bank/{script}" if script else None,
+        })
+    return rows
 
+
+def check_analyze_sheet(assess_rows: list[Mapping[str, object]],
+                        sheet_rows: list[Mapping[str, object]]) -> list[str]:
+    """Problems with the analyze sheet and the clear questions' analyze versions; empty if none."""
+    problems = []
+    expected = {r["analyze_id"]: r for r in analyze_rows_from_gold(assess_rows)}
+    actual = {str(r.get("analyze_id")): r for r in sheet_rows}
+    for aid in sorted(set(expected) - set(actual)):
+        problems.append(f"{aid}: in the analyze gold bank but not on the analyze sheet")
+    for aid in sorted(set(actual) - set(expected)):
+        problems.append(f"{aid}: on the analyze sheet but not in the analyze gold bank")
+    for aid in sorted(set(expected) & set(actual)):
+        e, a = expected[aid], actual[aid]
+        for col in ANALYZE_COLUMNS:
+            ev, av = e[col], a.get(col)
+            if col == "gold_answer":
+                same = ev is not None and av is not None and json.loads(ev) == json.loads(str(av))
+            elif col == "category":
+                same = str(ev) == str(av)
+            else:
+                same = _norm(ev) == _norm(av)
+            if not same:
+                problems.append(f"{aid}: analyze sheet {col} differs from the analyze gold bank")
+    by_qid = {str(r["qid"]): r for r in assess_rows}
+    for r in assess_rows:
+        aid = r.get("analyze_id")
+        if r.get("classification") == "unambiguous" and _blank(aid):
+            problems.append(f"{r['qid']}: clear question with no analyze_id")
+        elif not _blank(aid) and aid not in expected:
+            problems.append(f"{r['qid']}: analyze_id {aid} is not in the analyze gold bank")
+    for aid, e in expected.items():
+        twin = by_qid.get(e["assess_qid"])
+        if twin is None or twin.get("analyze_id") != aid:
+            problems.append(f"{aid}: no assess row with analyze_id {aid}")
+        elif twin.get("classification") != "unambiguous":
+            problems.append(f"{aid}: its assess version {e['assess_qid']} is not clear")
+        elif _norm(twin.get("question_text")) != _norm(e["question_text"]):
+            problems.append(f"{aid}: text differs from its assess version {e['assess_qid']}")
+    return problems
+
+
+def format_sheet(ws, columns: list[str]) -> None:
+    """Bold shaded header, wrapped cells, frozen header row and first column, filters."""
+    for j, col in enumerate(columns, 1):
+        ws.column_dimensions[get_column_letter(j)].width = _WIDTHS.get(
+            col, 14 if col.endswith("clarification") else 40)
+        ws.cell(1, j).font = Font(bold=True)
+        ws.cell(1, j).fill = PatternFill("solid", fgColor="DDDDDD")
+    for row in ws.iter_rows(min_row=2):
+        for cell in row:
+            cell.alignment = Alignment(wrap_text=True, vertical="top")
+    ws.freeze_panes = "B2"
+    ws.auto_filter.ref = ws.dimensions
+
+
+def write_analyze_sheet(wb, assess_rows: list[Mapping[str, object]]) -> int:
+    """Replace the analyze sheet with rows from the analyze gold bank; returns the row count."""
+    index = wb.sheetnames.index(ANALYZE_SHEET) if ANALYZE_SHEET in wb.sheetnames else 1
+    if ANALYZE_SHEET in wb.sheetnames:
+        del wb[ANALYZE_SHEET]
+    ws = wb.create_sheet(ANALYZE_SHEET, index)
+    ws.append(ANALYZE_COLUMNS)
+    rows = analyze_rows_from_gold(assess_rows)
+    for r in rows:
+        ws.append([r[c] for c in ANALYZE_COLUMNS])
+    format_sheet(ws, ANALYZE_COLUMNS)
+    return len(rows)
+
+
+def build_banks(assess_rows: list[Mapping[str, object]]) -> dict[str, list[Question]]:
     by_cohort: dict[str, list[Question]] = {}
-    n_un = n_amb = n_reviewed = 0
-    for row in read_rows(ws):
-        q = build_question(row)
-        if q.classification == "unambiguous":
-            n_un += 1
-        else:
-            n_amb += 1
-        if q.component_assessment is not None:
-            n_reviewed += 1
-        by_cohort.setdefault(row["cohort"], []).append(q)
+    for row in assess_rows:
+        by_cohort.setdefault(str(row["cohort"]), []).append(build_question(row))
+    return by_cohort
 
+
+def main(argv: Optional[list[str]] = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    mode = ap.add_mutually_exclusive_group()
+    mode.add_argument("--check", action="store_true")
+    mode.add_argument("--refresh-analyze-sheet", action="store_true")
+    args = ap.parse_args(argv)
+
+    wb = openpyxl.load_workbook(SRC)
+    assess_rows = read_rows(wb[ASSESS_SHEET])
+    if args.refresh_analyze_sheet:
+        n = write_analyze_sheet(wb, assess_rows)
+        wb.save(SRC)
+        print(f"analyze sheet rewritten from the analyze gold bank: {n} questions")
+    problems = check_analyze_sheet(assess_rows, read_rows(wb[ANALYZE_SHEET]))
+    if problems:
+        print("\n".join(problems), file=sys.stderr)
+        print(f"{len(problems)} problem(s); nothing written. If the analyze gold bank changed, "
+              "run with --refresh-analyze-sheet.", file=sys.stderr)
+        return 1
+
+    by_cohort = build_banks(assess_rows)
+    n_un = sum(q.classification == "unambiguous" for qs in by_cohort.values() for q in qs)
+    n_reviewed = sum(q.component_assessment is not None for qs in by_cohort.values() for q in qs)
+    total = sum(len(qs) for qs in by_cohort.values())
     now = datetime.now(timezone.utc)
-    total = 0
     for cohort, qs in by_cohort.items():
         cqf = CohortQuestionFile(cohort=cohort, generated_at=now, model=MODEL, questions=qs)
-        gold_path = q_io.save_gold(cqf)                       # full, out-of-repo
-        pub_path = q_io.save_public(q_io.to_public(cqf))      # gold-free, in-repo
-        total += len(qs)
+        if args.check:
+            old = q_io.load_gold(cohort)
+            old_qs = [q.model_dump() for q in old.questions] if old else None
+            changed = old_qs != [q.model_dump() for q in qs]
+            print(f"  {cohort}: {len(qs)} questions; gold {'would change' if changed else 'unchanged'}")
+            continue
+        gold_path = q_io.save_gold(cqf)                       # verdicts, out of repo
+        pub_path = q_io.save_public(q_io.to_public(cqf))      # gold-free, in repo
         print(f"  {cohort}: {len(qs)} questions -> gold {gold_path}  |  public {pub_path}")
-    print(f"TOTAL: {total} questions ({n_un} unambiguous / {n_amb} ambiguous) across {len(by_cohort)} cohorts")
+    print(f"TOTAL: {total} questions ({n_un} unambiguous / {total - n_un} ambiguous) across "
+          f"{len(by_cohort)} cohorts; analyze sheet matches the analyze gold bank")
     print(f"COMPONENT GOLD: {n_reviewed} reviewed / {total - n_reviewed} unreviewed "
           "(unreviewed questions cannot be scored)")
     print(f"GOLD ROOT: {config.gold_root()}")
     return 0
+
 
 if __name__ == "__main__":
     raise SystemExit(main())
