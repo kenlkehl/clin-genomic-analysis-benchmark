@@ -46,7 +46,7 @@ Six cohorts are used (folder name = cohort id):
    bladder_1.2, breast_1.2, crc_2.0_public, nsclc_2.0_public,
    panc_1.2, prostate_1.2
 
-Current question bank: bpc_benchmark_review_6-19-26.xlsx
+Current question bank: bpc_benchmark_review_12-6-26.xlsx
    205 questions (~33-36 per cohort). From 2026-10-25 every question is being
    re-reviewed, and possibly edited, under the four-part rubric above; the
    four-part gold verdicts are filled in as the review proceeds, and gold
@@ -160,13 +160,13 @@ questions).
           what each counts as progression.
 
 
-THE REVIEW EXCEL FILE  (bpc_benchmark_review_6-19-26.xlsx)
+THE REVIEW EXCEL FILE  (bpc_benchmark_review_12-6-26.xlsx)
 -------------------------------------------------------------------------------
 This is the authoritative question bank + gold standard + review trail. The
 default path is:
 
   ~/Partners HealthCare Dropbox/Kenneth Kehl/chatbpc/chatbpc_benchmark_gold/
-    bpc_benchmark_review_6-19-26.xlsx
+    bpc_benchmark_review_12-6-26.xlsx
 
 Its main sheets:
 
@@ -318,5 +318,5 @@ applied 2026-06-19) standardized the "key index cancer" framing across question
 stems, added the genomic-specimen-scope and immortal-time-bias conventions to
 the rulebook (then AGENT_INSTRUCTIONS.md), removed 7 low-value/duplicative questions, and
 reclassified several questions after subtype-scope clarifications. The current
-bank file is bpc_benchmark_review_6-19-26.xlsx.
+bank file is bpc_benchmark_review_12-6-26.xlsx.
 ===============================================================================

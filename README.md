@@ -15,7 +15,7 @@ All six cohorts are wired end to end. Analyze adapters drive Claude Code, Codex,
 
 | Component | Status |
 |---|---|
-| Question bank | **205 questions across six cohorts: 53 gold-clear and 152 gold-ambiguous**, each with a verdict and reviewer note for all four components. The re-review under the four-component rubric ran from 2026-10-25 to 2026-12-05. It included a trap pass, two rounds converting randomly drawn clear questions to ambiguous (27, then 26), harder rewrites of the remaining clear questions, and gold checks wherever strong models disagreed with gold. Gold-unclear components: denominator 80, outcome 58, covariates 45, analysis plan 43. Curated in `bpc_benchmark_review_6-19-26.xlsx` under `$CLINGEN_GOLD_ROOT`; per-question changes are logged in its `development_history/CHANGELOG.md` |
+| Question bank | **205 questions across six cohorts: 53 gold-clear and 152 gold-ambiguous**, each with a verdict and reviewer note for all four components. The re-review under the four-component rubric ran from 2026-10-25 to 2026-12-05. It included a trap pass, two rounds converting randomly drawn clear questions to ambiguous (27, then 26), harder rewrites of the remaining clear questions, and gold checks wherever strong models disagreed with gold. Gold-unclear components: denominator 80, outcome 58, covariates 45, analysis plan 43. Curated in `bpc_benchmark_review_12-6-26.xlsx` under `$CLINGEN_GOLD_ROOT`; per-question changes are logged in its `development_history/CHANGELOG.md` |
 | Gold answers | Every clear question, and its harder analyze version, has a computed, re-runnable gold answer, recomputed whenever a question is edited. Questions that are well specified but not estimable are marked `unanswerable` (see below) |
 | Agent-facing bank | `questions/<cohort>.yaml` — `id`, `category`, `text` only. The agent under test sees the `id` and `text`; `category` stays harness-side for per-category reporting |
 | Harder analyze bank | **Built; the analyze default** (2026-12-04): a bank of multistep questions, one per clear question of the shared bank (after the 2026-11-30 clear-question pass the shared bank's clear questions carry the same text and gold), each needing a derived analysis table (derived covariates, time-varying exposures, landmarks, imaging- or drug-date-derived endpoints, genomic tables with coverage rules). Agent-facing copy in `questions_analyze/<cohort>.yaml`; gold under `$CLINGEN_GOLD_ROOT/analyze_bank/`, built with `scripts/build_analyze_bank.py`. `clingen-bench analyze` always runs it (the `--bank` switch was removed on 2026-12-04). Assess uses the shared bank, whose clear questions are the same 53 |
@@ -162,7 +162,7 @@ These stay unambiguous (every component clear), so they are in the analyze task,
 
 ## The question bank and how to change it
 
-The source of truth is the **review workbook**, `$CLINGEN_GOLD_ROOT/bpc_benchmark_review_6-19-26.xlsx`: one row per question, holding the classification, question text, the four component verdict columns (`denominator_needs_clarification`, `outcome_needs_clarification`, `covariates_needs_clarification`, `analysis_plan_needs_clarification`, each Y/N) with a `<component>_notes` column beside each, analysis plan, expected answer type, gold answer, gold script, and the per-round review columns that record how the bank got here. The retired concept-menu columns (`disambiguation_concepts`, `disambiguation_concept_ids`) stay as history and are carried into the gold bank unscored. In this workspace the default resolves to `~/Partners HealthCare Dropbox/Kenneth Kehl/chatbpc/chatbpc_benchmark_gold/bpc_benchmark_review_6-19-26.xlsx`.
+The source of truth is the **review workbook**, `$CLINGEN_GOLD_ROOT/bpc_benchmark_review_12-6-26.xlsx`: one row per question, holding the classification, question text, the four component verdict columns (`denominator_needs_clarification`, `outcome_needs_clarification`, `covariates_needs_clarification`, `analysis_plan_needs_clarification`, each Y/N) with a `<component>_notes` column beside each, analysis plan, expected answer type, gold answer, gold script, and the per-round review columns that record how the bank got here. The retired concept-menu columns (`disambiguation_concepts`, `disambiguation_concept_ids`) stay as history and are carried into the gold bank unscored. In this workspace the default resolves to `~/Partners HealthCare Dropbox/Kenneth Kehl/chatbpc/chatbpc_benchmark_gold/bpc_benchmark_review_12-6-26.xlsx`.
 
 A row with all four verdicts filled is reviewed under the four-component rubric; the `classification` column must agree with them (ambiguous exactly when some component needs clarification). A row with none filled is unreviewed: it syncs without component gold, and scoring refuses it. A partly filled row is an error.
 
@@ -352,7 +352,7 @@ API to `assess/backends.py` if none of the six providers reaches it.
 
 Under `$CLINGEN_GOLD_ROOT`, away from the agent:
 
-- `bpc_benchmark_review_6-19-26.xlsx` — the curated bank, source of truth
+- `bpc_benchmark_review_12-6-26.xlsx` — the curated bank, source of truth
 - `questions/<cohort>.yaml` — the gold banks the scorer reads
 - `gold_standard/<cohort>/` — a Python script and `result.json` per unambiguous question. The live set is whatever the workbook's `gold_script` column points at; the folders also hold leftovers from removed or reclassified questions
 - `bpc_benchmark_for_msk_6-20-26/` — a shareable snapshot that intentionally bundles gold
@@ -374,4 +374,4 @@ Under `$CLINGEN_GOLD_ROOT`, away from the agent:
 
 - `README.txt` — plain-language orientation for a non-developer
 - `ASSESS_INSTRUCTIONS.md`, `ANALYZE_INSTRUCTIONS.md`, `CONVENTIONS.md` — the rules each task's model follows
-- `bpc_benchmark_review_6-19-26.xlsx` — the curated bank, including the review columns that record its revision history
+- `bpc_benchmark_review_12-6-26.xlsx` — the curated bank, including the review columns that record its revision history

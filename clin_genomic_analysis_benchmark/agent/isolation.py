@@ -1034,7 +1034,8 @@ def run_isolation_preflight() -> dict[str, Any]:
 
 _FORBIDDEN_MARKERS = (
     "chatbpc_benchmark_gold",
-    "bpc_benchmark_review_6-19-26.xlsx",
+    "bpc_benchmark_review_6-19-26.xlsx",  # the workbook's name until 2026-12-06; its backups keep it
+    "bpc_benchmark_review_12-6-26.xlsx",
     "gold_standard/",
     "scorecard.json",
     "scorecard.md",
